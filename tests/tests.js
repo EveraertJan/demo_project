@@ -411,6 +411,10 @@
 
     document.documentElement.setAttribute('data-tests-passed', String(passed));
     document.documentElement.setAttribute('data-tests-total', String(results.length));
+
+    // Machine-readable verdict for the CI workflow, which reads it from <body>.
+    var allPassed = results.length > 0 && passed === results.length;
+    document.body.setAttribute('data-result', allPassed ? 'pass' : 'fail');
   }
 
   applyText();
