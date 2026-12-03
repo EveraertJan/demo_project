@@ -45,6 +45,12 @@ A mis-click is not final: **Ongedaan maken** (or Ctrl+Z, ⌘Z on a Mac)
 removes the last stamp and shows that pair again, in the same positions.
 It can be repeated back to the first comparison, and it also works from
 the final ranking.
+
+Above the dossiers a counter and a pixel progress bar show how far you
+are, for example "34 gedaan, nog maximaal 77". The maximum is the worst
+case for this number of proposals minus what you have done, so it only
+goes down (undo puts one back). The ranking often finishes before the
+worst case; the bar reaches 100% exactly when it is complete.
 **Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
 remembered.
 
@@ -97,8 +103,8 @@ Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
 flow, the final ranking, the CSV export (including importing an export
-again), saving and loading progress, the keyboard shortcuts, undo, and
-the session logic.
+again), saving and loading progress, the keyboard shortcuts, undo, the
+progress meter, and the session logic.
 
 ## Structure
 
@@ -119,6 +125,7 @@ the session logic.
 │   ├── exporter.js         # Ranking to CSV text with ranking and points (no DOM)
 │   ├── progress.js         # Save, load and clear progress in storage (no DOM)
 │   ├── keys.js             # Arrow-key shortcuts and hold tracking (no DOM)
+│   ├── meter.js            # Comparisons done and maximum remaining (no DOM)
 │   ├── stamp.js            # Stamp animation timing (no DOM)
 │   ├── preferences.js      # Remembered settings such as mute (no DOM)
 │   ├── sound.js            # Stamp sound, synthesised with Web Audio

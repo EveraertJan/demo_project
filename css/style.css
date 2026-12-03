@@ -684,6 +684,41 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+/* Progress meter on the desk, above the sheets */
+.meter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  align-items: center;
+  margin-top: var(--space-md);
+}
+
+.meter__text {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--color-desk-text);
+}
+
+/* A pixel bar: chunky 8px segments filling a dark track */
+.meter__bar {
+  flex: 1 1 16rem;
+  height: calc(var(--px) * 4);
+  padding: var(--px);
+  background-color: var(--color-border);
+  box-shadow: 0 0 0 2px var(--color-desk-muted);
+}
+
+.meter__fill {
+  width: 0;
+  height: 100%;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-desk-green) 0 calc(var(--px) * 2),
+    transparent calc(var(--px) * 2) calc(var(--px) * 2 + 2px)
+  );
+  transition: width 150ms steps(3);
+}
+
 /* Storage warning: a paper slip on the desk, above the sheets */
 .storage-warning {
   max-width: none;

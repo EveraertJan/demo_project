@@ -271,6 +271,7 @@
 
     resultSection.hidden = false;
     updateUndoButtons();
+    renderMeter();
 
     // Move focus to the heading, so keyboard and screen reader users land
     // on the result.
@@ -294,6 +295,7 @@
     fillDossier('left', currentView.left);
     fillDossier('right', currentView.right);
     updateUndoButtons();
+    renderMeter();
   }
 
   function startComparison() {
@@ -556,6 +558,42 @@
     }
   }
 
+  /* Progress meter */
+
+  function renderMeter() {
+    var meter = document.querySelector('[data-meter]');
+    var text = document.querySelector('[data-meter-text]');
+    var bar = document.querySelector('[data-meter-bar]');
+    var fill = document.querySelector('[data-meter-fill]');
+
+    if (!meter) {
+      return;
+    }
+
+    if (!state) {
+      meter.hidden = true;
+      return;
+    }
+
+    var progress = Ranker.meter.measure(state);
+    var label = Ranker.text.meterText(progress.done, progress.remaining, progress.complete);
+
+    if (text) {
+      text.textContent = label;
+    }
+
+    if (bar) {
+      bar.setAttribute('aria-valuenow', String(progress.percent));
+      bar.setAttribute('aria-valuetext', label);
+    }
+
+    if (fill) {
+      fill.style.width = progress.percent + '%';
+    }
+
+    meter.hidden = false;
+  }
+
   /* Undo */
 
   function updateUndoButtons() {
@@ -764,6 +802,12 @@
 
     if (importSection) {
       importSection.hidden = false;
+    }
+
+    var meter = document.querySelector('[data-meter]');
+
+    if (meter) {
+      meter.hidden = true;
     }
 
     clearError();

@@ -16,6 +16,13 @@
 
     <p class="storage-warning" role="alert" data-storage-warning hidden></p>
 
+    <div class="meter" data-meter hidden>
+      <p class="meter__text" id="meter-text" data-meter-text></p>
+      <div class="meter__bar" role="progressbar" aria-labelledby="meter-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-meter-bar>
+        <div class="meter__fill" data-meter-fill></div>
+      </div>
+    </div>
+
     <section class="section import" aria-labelledby="import-title" data-import>
       <h2 class="section__title" id="import-title" data-text="importTitle"></h2>
       <p class="import__intro" data-text="importBody"></p>
@@ -134,6 +141,7 @@
   <script src="js/exporter.js"></script>
   <script src="js/progress.js"></script>
   <script src="js/keys.js"></script>
+  <script src="js/meter.js"></script>
   <script src="js/stamp.js"></script>
   <script src="js/preferences.js"></script>
   <script src="js/sound.js"></script>
