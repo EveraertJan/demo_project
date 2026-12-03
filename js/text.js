@@ -28,7 +28,10 @@
 
     compareTitle: 'Welk voorstel is beter?',
     compareHint: 'Klik op het betere voorstel om het te stempelen. Er is geen gelijkspel en je kunt niet overslaan.',
-    stampHelp: 'Druk op Enter of spatie om dit voorstel als beter te stempelen.',
+    stampHelp: 'Druk op Enter of spatie om dit voorstel als beter te stempelen. Pijltje links of rechts stempelt het linker of rechter voorstel.',
+    shortcutsLabel: 'Toetsen:',
+    shortcutLeft: 'linker voorstel',
+    shortcutRight: 'rechter voorstel',
     stampImprint: 'BETER',
     stampField: 'Stempelvak',
     stampedStatus: function (name) {
@@ -104,7 +107,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat-, export-, opslag- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, toets-, resultaat-, export-, opslag- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 

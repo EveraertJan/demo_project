@@ -910,6 +910,51 @@
     );
   });
 
+  /* Keyboard shortcuts */
+
+  test('Left and right arrow choose the left and right proposal', function () {
+    assertEqual(Ranker.keys.sideForKey({ key: 'ArrowLeft' }), 'left');
+    assertEqual(Ranker.keys.sideForKey({ key: 'ArrowRight' }), 'right');
+  });
+
+  test('Other keys and arrows with a modifier choose nothing', function () {
+    ['ArrowUp', 'ArrowDown', 'Enter', ' ', 'a', 'Tab'].forEach(function (key) {
+      assertEqual(Ranker.keys.sideForKey({ key: key }), null, key);
+    });
+
+    ['altKey', 'ctrlKey', 'metaKey', 'shiftKey'].forEach(function (modifier) {
+      var event = { key: 'ArrowLeft' };
+
+      event[modifier] = true;
+      assertEqual(Ranker.keys.sideForKey(event), null, modifier);
+    });
+
+    assertEqual(Ranker.keys.sideForKey(null), null);
+  });
+
+  test('Holding a key down counts as one choice until it is released', function () {
+    var tracker = Ranker.keys.createPressTracker();
+
+    assertEqual(tracker.press('ArrowLeft'), true);
+    assertEqual(tracker.press('ArrowLeft'), false);
+    assertEqual(tracker.press('ArrowLeft'), false);
+
+    tracker.release('ArrowLeft');
+    assertEqual(tracker.press('ArrowLeft'), true);
+  });
+
+  test('Each arrow key is tracked on its own, and reset releases all', function () {
+    var tracker = Ranker.keys.createPressTracker();
+
+    assertEqual(tracker.press('ArrowLeft'), true);
+    assertEqual(tracker.press('ArrowRight'), true);
+    assertEqual(tracker.press('ArrowRight'), false);
+
+    tracker.reset();
+    assertEqual(tracker.press('ArrowLeft'), true);
+    assertEqual(tracker.press('ArrowRight'), true);
+  });
+
   /* Preferences */
 
   function fakeStorage() {
