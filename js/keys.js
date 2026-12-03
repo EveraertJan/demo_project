@@ -5,6 +5,7 @@
  *
  *   ArrowLeft  -> stamp the left proposal
  *   ArrowRight -> stamp the right proposal
+ *   Ctrl/Cmd+Z -> undo the last stamp
  *
  * Holding a key down makes the browser repeat it. The press tracker lets a
  * key count once, until it is released again.
@@ -57,8 +58,24 @@
     };
   }
 
+  /**
+   * Ctrl+Z (Windows, Linux) or Cmd+Z (Mac), without Shift or Alt, which
+   * usually mean "redo" or something else.
+   */
+  function isUndo(event) {
+    return Boolean(
+      event &&
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      typeof event.key === 'string' &&
+      event.key.toLowerCase() === 'z'
+    );
+  }
+
   Ranker.keys = {
     sideForKey: sideForKey,
-    createPressTracker: createPressTracker
+    createPressTracker: createPressTracker,
+    isUndo: isUndo
   };
 })(window);

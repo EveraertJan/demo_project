@@ -374,6 +374,17 @@ a:hover {
   box-shadow: 0 2px 0 0 var(--color-ink);
 }
 
+.compare__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .sound-toggle {
   gap: var(--space-sm);
 }

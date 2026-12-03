@@ -638,6 +638,83 @@
     assertDeepEqual(first, second);
   });
 
+  /* Undo */
+
+  function pairOf(view) {
+    return { leftId: view.left.id, rightId: view.right.id };
+  }
+
+  test('Undo restores the previous pair in the same left/right positions', function () {
+    var session = Ranker.session.create(proposalList(9), 'undo-same');
+
+    for (var i = 0; i < 6; i += 1) {
+      var before = Ranker.compare.current(session);
+      var answered = Ranker.compare.answer(session, i % 2 === 0 ? before.left.id : before.right.id);
+      var restored = Ranker.compare.current(Ranker.compare.undo(answered));
+
+      assertDeepEqual(pairOf(restored), pairOf(before), 'After answer ' + (i + 1));
+      session = answered;
+    }
+  });
+
+  test('Undo can be repeated back to the first comparison', function () {
+    var session = Ranker.session.create(proposalList(7), 'undo-repeat');
+    var first = pairOf(Ranker.compare.current(session));
+
+    for (var i = 0; i < 5; i += 1) {
+      session = Ranker.compare.answer(session, Ranker.compare.current(session).left.id);
+    }
+
+    for (var j = 0; j < 5; j += 1) {
+      session = Ranker.compare.undo(session);
+    }
+
+    assertEqual(session.answers.length, 0);
+    assertDeepEqual(pairOf(Ranker.compare.current(session)), first);
+    assertEqual(Ranker.compare.undo(session), session, 'Nothing left to undo');
+  });
+
+  test('Undo from the final ranking goes back to the last pair', function () {
+    var session = Ranker.session.create(proposalList(5), 'undo-result');
+    var lastPair = null;
+    var view = Ranker.compare.current(session);
+
+    while (!view.done) {
+      lastPair = pairOf(view);
+      session = Ranker.compare.answer(session, view.right.id);
+      view = Ranker.compare.current(session);
+    }
+
+    var back = Ranker.compare.current(Ranker.compare.undo(session));
+
+    assertEqual(back.done, false);
+    assertDeepEqual(pairOf(back), lastPair);
+  });
+
+  test('Undo only removes the last answer and never adds one', function () {
+    var session = Ranker.session.create(proposalList(6), 'undo-only');
+
+    for (var i = 0; i < 4; i += 1) {
+      session = Ranker.compare.answer(session, Ranker.compare.current(session).right.id);
+    }
+
+    var undone = Ranker.compare.undo(session);
+
+    assertEqual(undone.answers.length, session.answers.length - 1);
+    assertDeepEqual(undone.answers, session.answers.slice(0, -1));
+    assertEqual(session.answers.length, 4, 'The old session is left unchanged');
+  });
+
+  test('Ctrl+Z and Cmd+Z are undo; Shift or Alt are not', function () {
+    assertEqual(Ranker.keys.isUndo({ key: 'z', ctrlKey: true }), true);
+    assertEqual(Ranker.keys.isUndo({ key: 'z', metaKey: true }), true);
+    assertEqual(Ranker.keys.isUndo({ key: 'Z', ctrlKey: true }), true);
+    assertEqual(Ranker.keys.isUndo({ key: 'z' }), false);
+    assertEqual(Ranker.keys.isUndo({ key: 'z', ctrlKey: true, shiftKey: true }), false);
+    assertEqual(Ranker.keys.isUndo({ key: 'z', metaKey: true, altKey: true }), false);
+    assertEqual(Ranker.keys.isUndo({ key: 'y', ctrlKey: true }), false);
+  });
+
   /* Final ranking */
 
   /**

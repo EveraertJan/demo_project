@@ -40,6 +40,11 @@ right one; the shortcuts are shown above the dossiers. Holding a key down
 counts as one choice. You can also Tab to a dossier and press Enter or
 Space. Every keyboard stamp plays the same animation and lands in the
 Stempelvak. Tab also reaches each description, so ↑ and ↓ scroll it.
+
+A mis-click is not final: **Ongedaan maken** (or Ctrl+Z, ⌘Z on a Mac)
+removes the last stamp and shows that pair again, in the same positions.
+It can be repeated back to the first comparison, and it also works from
+the final ranking.
 **Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
 remembered.
 
@@ -92,8 +97,8 @@ Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
 flow, the final ranking, the CSV export (including importing an export
-again), saving and loading progress, the keyboard shortcuts, and the
-session logic.
+again), saving and loading progress, the keyboard shortcuts, undo, and
+the session logic.
 
 ## Structure
 

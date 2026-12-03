@@ -32,6 +32,10 @@
     shortcutsLabel: 'Toetsen:',
     shortcutLeft: 'linker voorstel',
     shortcutRight: 'rechter voorstel',
+    shortcutUndo: 'ongedaan maken',
+    undoButton: 'Ongedaan maken',
+    undoneStatus: 'Laatste stempel ongedaan gemaakt.',
+    nothingToUndo: 'Er is nog niets om ongedaan te maken.',
     stampImprint: 'BETER',
     stampField: 'Stempelvak',
     stampedStatus: function (name) {
