@@ -139,10 +139,10 @@
 
   test('Importer keeps extra columns and their values', function () {
     var result = Ranker.importer.importText(
-      'name,description,class,email\nA,B,4A,a@example.com'
+      'name,description,class,email\nA,B,4A,a@example.com\nC,D,4B,c@example.com'
     );
 
-    assert(result.ok);
+    assert(result.ok, 'Expected the import to succeed');
     assertEqual(result.data.columns[2].header, 'class');
     assertDeepEqual(
       result.data.proposals[0].cells,
@@ -151,9 +151,9 @@
   });
 
   test('Importer ignores existing ranking values', function () {
-    var result = Ranker.importer.importText('name,description,ranking\nA,B,99');
+    var result = Ranker.importer.importText('name,description,ranking\nA,B,99\nC,D,1');
 
-    assert(result.ok);
+    assert(result.ok, 'Expected the import to succeed');
     assertEqual(result.data.proposals[0].ranking, undefined);
     assertDeepEqual(result.data.proposals[0].cells, ['A', 'B', '99']);
   });
