@@ -31,6 +31,7 @@
     compareHint: 'Klik op het betere voorstel om het te stempelen. Er is geen gelijkspel en je kunt niet overslaan.',
     stampHelp: 'Druk op Enter of spatie om dit voorstel als beter te stempelen.',
     stampImprint: 'BETER',
+    stampField: 'Stempelvak',
     stampedStatus: function (name) {
       return name + ' gestempeld als beter. Volgend paar.';
     },

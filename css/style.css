@@ -447,18 +447,39 @@ a:hover {
   box-shadow: 0 0 0 var(--px) var(--color-border);
 }
 
-/* The "BETER" mark the stamp leaves behind */
+/*
+ * The "BETER" mark the stamp leaves behind: straight, pixel-art letters
+ * (an original 5x7 pixel font drawn as inline SVG) in a notched double
+ * frame. Every size is a multiple of the 6px "ink pixel".
+ */
 .dossier__imprint {
-  padding: var(--space-xs) var(--space-md);
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--color-stamp-red);
-  background-color: rgb(227 217 191 / 0.75);
-  border: var(--px) double var(--color-stamp-red);
-  white-space: nowrap;
-  transform: translate(-50%, -50%) rotate(-8deg);
+  --ink-px: 6px;
+
+  width: calc(var(--ink-px) * 29 + var(--ink-px) * 8);
+  height: calc(var(--ink-px) * 7 + var(--ink-px) * 8);
+  font-size: 0;            /* the text is drawn by the SVG below */
+  color: transparent;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 7' shape-rendering='crispEdges' fill='%238a2a1f'><rect x='0' y='0' width='4' height='1'/><rect x='0' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='0' y='3' width='4' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='0' y='5' width='1' height='1'/><rect x='4' y='5' width='1' height='1'/><rect x='0' y='6' width='4' height='1'/><rect x='6' y='0' width='5' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='6' y='3' width='4' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='6' y='6' width='5' height='1'/><rect x='12' y='0' width='5' height='1'/><rect x='14' y='1' width='1' height='1'/><rect x='14' y='2' width='1' height='1'/><rect x='14' y='3' width='1' height='1'/><rect x='14' y='4' width='1' height='1'/><rect x='14' y='5' width='1' height='1'/><rect x='14' y='6' width='1' height='1'/><rect x='18' y='0' width='5' height='1'/><rect x='18' y='1' width='1' height='1'/><rect x='18' y='2' width='1' height='1'/><rect x='18' y='3' width='4' height='1'/><rect x='18' y='4' width='1' height='1'/><rect x='18' y='5' width='1' height='1'/><rect x='18' y='6' width='5' height='1'/><rect x='24' y='0' width='4' height='1'/><rect x='24' y='1' width='1' height='1'/><rect x='28' y='1' width='1' height='1'/><rect x='24' y='2' width='1' height='1'/><rect x='28' y='2' width='1' height='1'/><rect x='24' y='3' width='4' height='1'/><rect x='24' y='4' width='1' height='1'/><rect x='26' y='4' width='1' height='1'/><rect x='24' y='5' width='1' height='1'/><rect x='27' y='5' width='1' height='1'/><rect x='24' y='6' width='1' height='1'/><rect x='28' y='6' width='1' height='1'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: calc(var(--ink-px) * 29) calc(var(--ink-px) * 7);
+  box-shadow:
+    /* outer frame with notched pixel corners */
+    0 calc(var(--ink-px) * -1) 0 0 var(--color-stamp-red),
+    0 var(--ink-px) 0 0 var(--color-stamp-red),
+    calc(var(--ink-px) * -1) 0 0 0 var(--color-stamp-red),
+    var(--ink-px) 0 0 0 var(--color-stamp-red);
+  mix-blend-mode: multiply;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+}
+
+/* Inner frame, one ink pixel inside the outer one */
+.dossier__imprint::after {
+  position: absolute;
+  inset: var(--ink-px);
+  content: "";
+  border: var(--ink-px) solid var(--color-stamp-red);
 }
 
 .dossier--stamped .dossier__stamp-tool {
@@ -532,6 +553,24 @@ a:hover {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Stamp field: a dashed box at the foot of each dossier. A click can land
+   anywhere; keyboard stamps land in the middle of this field. */
+.dossier__stamp-field {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  height: 7.5rem;
+  margin-top: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border: var(--px) dashed var(--color-rule);
 }
 
 .compare__done {

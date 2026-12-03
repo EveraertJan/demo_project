@@ -330,7 +330,7 @@
 
   /**
    * Stamp one side as better. `point` is where the stamp lands, in pixels
-   * inside the dossier, or null for the centre (keyboard).
+   * inside the dossier (the click spot, or the stamp field for keys).
    */
   function stamp(side, point) {
     if (busy || !currentView || currentView.done) {
@@ -350,14 +350,40 @@
   }
 
   /**
+   * Snap to the 4px pixel grid, so the imprint lines up with the pixel art.
+   */
+  function snap(value) {
+    return Math.round(value / 4) * 4;
+  }
+
+  /**
    * The click position inside the dossier: the imprint lands exactly there.
    */
   function pointInDossier(dossier, clientX, clientY) {
     var rect = dossier.getBoundingClientRect();
 
     return {
-      x: Math.round(clientX - rect.left),
-      y: Math.round(clientY - rect.top)
+      x: snap(clientX - rect.left),
+      y: snap(clientY - rect.top)
+    };
+  }
+
+  /**
+   * The middle of the dossier's stamp field, where keyboard stamps land.
+   */
+  function stampFieldCentre(dossier) {
+    var field = dossier.querySelector('[data-stamp-field]');
+
+    if (!field) {
+      return null;
+    }
+
+    var rect = dossier.getBoundingClientRect();
+    var fieldRect = field.getBoundingClientRect();
+
+    return {
+      x: snap(fieldRect.left - rect.left + fieldRect.width / 2),
+      y: snap(fieldRect.top - rect.top + fieldRect.height / 2)
     };
   }
 
@@ -393,8 +419,8 @@
         stamp(side, pointInDossier(dossier, event.clientX, event.clientY));
       });
 
-      // Keyboard: Enter or Space on a focused dossier stamps its centre,
-      // with the same animation.
+      // Keyboard: Enter or Space on a focused dossier stamps its stamp
+      // field, with the same animation.
       dossier.addEventListener('keydown', function (event) {
         if (event.target !== dossier || event.repeat) {
           return;
@@ -402,7 +428,7 @@
 
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          stamp(side, null);
+          stamp(side, stampFieldCentre(dossier));
         }
       });
     });

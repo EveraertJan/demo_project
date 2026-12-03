@@ -30,9 +30,11 @@ side, each with the student's name and full description. A long description
 scrolls inside its own dossier.
 
 The mouse is a rubber stamp. Click anywhere on the better dossier to stamp
-it at that spot: the stamp comes down, leaves a **BETER** imprint, and the
-next pair slides in (560 ms in total; instant with reduced motion). With the
-keyboard, Tab to a dossier and press Enter or Space for the same stamp.
+it at that spot: the stamp comes down, leaves a straight pixel **BETER**
+imprint, and the next pair slides in (560 ms in total; instant with reduced
+motion). Each dossier has a dashed **Stempelvak** at the bottom as a natural
+place to stamp, but a click anywhere counts. With the keyboard, Tab to a
+dossier and press Enter or Space: the same stamp lands in its Stempelvak.
 **Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
 remembered.
 
@@ -106,7 +108,8 @@ network. Every visual and sound is original and made in this repository:
 | Asset | Made with | Licence |
 |---|---|---|
 | Typewriter look | Local system monospace fonts (`css/style.css`) | No font files shipped |
-| Rubber stamp and "BETER" imprint | Plain CSS shapes and text (`css/style.css`) | Original work for this project, no third-party content |
+| Rubber stamp, stamp cursor and stamp field | CSS shapes and an inline SVG cursor (`css/style.css`) | Original work for this project, no third-party content |
+| "BETER" imprint | Original 5×7 pixel font, drawn as inline SVG (`css/style.css`) | Original work for this project, no third-party content |
 | Stamp sound | Synthesised at runtime with the Web Audio API (`js/sound.js`) | Original work for this project, no third-party content |
 
 Any asset added later must be original or openly licensed, and listed in
