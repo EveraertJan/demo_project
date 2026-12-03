@@ -1,40 +1,73 @@
-# Demo Project
+# VoorstelRanker
 
-A minimal static website: plain HTML, CSS and JavaScript. No Node, no build step.
+A static web app that helps a teacher rank student project proposals. The
+teacher imports a CSV, compares two proposals at a time until the ranking is
+complete, and exports the result. All data stays in the browser.
+
+The app is plain HTML, CSS and JavaScript. There is no build step, no
+dependency and no network request.
+
+## Open the app
+
+Double-click `index.html`, or open it in a browser (`File > Open File`).
+It works directly from disk through `file://`; a server is not needed.
+
+## Run the tests
+
+Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
+**mislukt**, and the summary at the top shows how many tests passed. The
+tests cover the CSV parser and writer, the seeded shuffle and the session
+logic.
 
 ## Structure
 
 ```
 .
-├── index.html          # Entry page
+├── index.html              # App entry page
 ├── css/
-│   ├── reset.css       # Minimal browser reset
-│   └── style.css       # Design tokens, base, layout, components
+│   ├── reset.css           # Minimal browser reset
+│   └── style.css           # Design tokens, layout and components
 ├── js/
-│   ├── main.js         # Entry point (ES module)
-│   └── modules/        # Feature modules, one per file
-│       └── counter.js
+│   ├── text.js             # All Dutch UI text, in one file
+│   ├── csv.js              # CSV parser and writer (no DOM)
+│   ├── ranking.js          # Seeded random and shuffle (no DOM)
+│   ├── session.js          # Proposals, seed and answers (no DOM)
+│   └── main.js             # DOM wiring for the app
+├── tests/
+│   ├── tests.html          # Test runner page
+│   └── tests.js            # Plain JavaScript tests
+├── examples/
+│   └── proposals.csv       # Fictional proposals in the import format
 └── assets/
-    ├── images/
+    ├── fonts/
     ├── icons/
-    └── fonts/
+    └── images/
 ```
-
-## Running locally
-
-ES modules don't load over `file://`, so serve the folder with any static server:
-
-```sh
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000. Alternatively use the VS Code **Live Server** extension.
 
 ## Conventions
 
-- **Files and folders:** lowercase, kebab-case (`main-menu.js`, `hero-image.jpg`).
-- **Visual style:** retro pixel look with Sonic Pi–inspired colours (near-black background, graphite panels, hot pink / orange / blue / green accents), pixel fonts ([Silkscreen](https://fonts.google.com/specimen/Silkscreen) for headings, [VT323](https://fonts.google.com/specimen/VT323) for body text) and notched pixel borders. All of it is driven by the tokens in `:root`; every border and offset is a multiple of `--px`.
-- **CSS:** BEM-style class names (`block__element--modifier`); colours, spacing and sizes come from the custom properties in `:root`.
-- **JS:** ES modules, `camelCase` for functions and variables; select elements via `data-*` attributes, not CSS classes.
-- **HTML:** semantic elements (`header`, `nav`, `main`, `section`, `footer`) and accessible labels.
-- **Formatting:** 2-space indentation, LF line endings (see `.editorconfig`).
+- **Classic scripts.** `index.html` loads every file with a plain
+  `<script src="...">` tag. No ES modules, because browsers block those on
+  `file://`.
+- **One namespace.** Files share code through `window.Ranker`
+  (`Ranker.csv`, `Ranker.ranking`, `Ranker.session`, `Ranker.text`).
+- **Core is DOM-free.** CSV, ranking and session logic never reads or writes
+  the DOM, so it can be tested without the app.
+- **Text in one file.** All visible text is Dutch and lives in `js/text.js`.
+  HTML uses `data-text` keys; code, comments and commits are English.
+- **Safe rendering.** Imported data is rendered with `textContent`, never
+  with `innerHTML`.
+- **CSS.** BEM-style class names; colours, spacing and sizes come from the
+  custom properties in `:root`.
+- **Formatting.** 2-space indentation, LF line endings (see
+  `.editorconfig`).
+
+## Assets and licences
+
+The app currently uses no image, font or sound files: the typewriter look
+comes from the local system monospace stack, so nothing is loaded from the
+network. Any asset added later must be original or openly licensed, with its
+licence listed in the repository.
+
+`examples/proposals.csv` contains fictional data only. Never commit real
+student data.

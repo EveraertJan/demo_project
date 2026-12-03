@@ -1,15 +1,15 @@
 /* ==========================================================================
    Design tokens
-   Colours inspired by Sonic Pi's dark editor: near-black background,
-   graphite panels and the hot pink / orange / blue / green syntax accents.
+   A dim desk with paper-like surfaces. No remote fonts: the typewriter
+   look comes from the system monospace stack.
    ========================================================================== */
 :root {
   /* Palette */
-  --color-bg: #1e1e1e;            /* page background */
-  --color-bg-dark: #111111;
-  --color-surface: #2b2b2b;       /* section "sheets" */
+  --color-bg: #1b1b1b;            /* desk */
+  --color-bg-dark: #0f0f0f;
+  --color-surface: #2b2b2b;       /* paper dossier */
   --color-surface-shade: #222222;
-  --color-text: #e8e8e8;          /* text on surfaces */
+  --color-text: #e8e8e8;
   --color-text-strong: #ffffff;
   --color-muted: #8c8c8c;
   --color-border: #000000;
@@ -17,11 +17,12 @@
   --color-accent-orange: #ff8c00;
   --color-accent-blue: #3cb4ff;
   --color-accent-green: #61ce3c;
+  --color-accent-red: #ff5555;
 
-  /* Typography (pixel fonts, system monospace as fallback) */
-  --font-display: "Silkscreen", ui-monospace, monospace;
-  --font-body: "VT323", ui-monospace, monospace;
-  --font-size-body: 1.375rem;   /* VT323 runs small; bump it up */
+  /* Typography: local system fonts only, so the app works offline */
+  --font-display: "Courier New", ui-monospace, monospace;
+  --font-body: "Courier New", ui-monospace, monospace;
+  --font-size-body: 1.25rem;
 
   /* Pixel grid: every border and offset is a multiple of this */
   --px: 4px;
@@ -44,10 +45,10 @@ body {
   flex-direction: column;
   font-family: var(--font-body);
   font-size: var(--font-size-body);
-  line-height: 1.3;
+  line-height: 1.4;
   color: var(--color-text);
   background-color: var(--color-bg);
-  /* Faint diagonal texture so the background isn't a flat fill */
+  /* Faint diagonal texture so the desk is not a flat fill */
   background-image: repeating-linear-gradient(
     45deg,
     transparent 0 var(--px),
@@ -65,9 +66,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -75,30 +76,14 @@ a {
   color: var(--color-accent-blue);
 }
 
-img {
-  image-rendering: pixelated;
-}
-
 ::selection {
   color: var(--color-text-strong);
   background-color: var(--color-accent);
 }
 
-/* ==========================================================================
-   Utilities
-   ========================================================================== */
-
-/*
- * Pixel border: four hard-edged shadows instead of a CSS border,
- * which leaves the corners notched like a sprite.
- * Needs a margin of at least var(--px) around the element.
- */
-.pixel-border {
-  box-shadow:
-    0 calc(var(--px) * -1) 0 0 var(--color-border),
-    0 var(--px) 0 0 var(--color-border),
-    calc(var(--px) * -1) 0 0 0 var(--color-border),
-    var(--px) 0 0 0 var(--color-border);
+:focus-visible {
+  outline: var(--px) dashed var(--color-accent-blue);
+  outline-offset: calc(var(--px) * 2);
 }
 
 /* ==========================================================================
@@ -117,42 +102,22 @@ img {
 
 /* Header */
 .site-header {
-  padding-block: var(--space-lg) var(--space-md);
-}
-
-.site-header .container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  align-items: center;
-  justify-content: space-between;
+  padding-block: var(--space-xl) var(--space-md);
 }
 
 .site-header__title {
-  font-size: 1.25rem;
+  font-size: 3rem;
   color: var(--color-accent);
+  text-shadow: var(--px) var(--px) 0 var(--color-border);
 }
 
-.site-nav__list {
-  display: flex;
-  gap: var(--space-lg);
+.site-header__tagline {
+  max-width: 40rem;
+  margin-top: var(--space-sm);
+  color: var(--color-muted);
 }
 
-.site-nav__link {
-  color: var(--color-text);
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.site-nav__link:hover,
-.site-nav__link:focus-visible {
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-/* Section: a sheet hovering above the background */
+/* Section: a sheet hovering above the desk */
 .section {
   --lift: calc(var(--px) * 3);  /* how high the sheet floats */
 
@@ -173,18 +138,6 @@ img {
     var(--lift) calc(var(--lift) * 2) 0 0 rgb(0 0 0 / 0.55),
     calc(var(--lift) + var(--px)) calc(var(--lift) * 2 + var(--px)) 0 0 rgb(0 0 0 / 0.2);
   transform: translateY(calc(var(--lift) * -1));
-  transition: transform 0.2s steps(3), box-shadow 0.2s steps(3);
-}
-
-/* Rise a little further on hover (stepped transition keeps it pixel-y) */
-.section:hover {
-  --lift: calc(var(--px) * 4);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .section {
-    transition: none;
-  }
 }
 
 .section__title {
@@ -195,55 +148,83 @@ img {
   border-bottom: 2px dashed var(--color-muted);
 }
 
-/* Counter */
-.counter__value {
-  margin-bottom: var(--space-md);
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  color: var(--color-accent-blue);
+/* Intro */
+.intro__body {
+  max-width: 46rem;
 }
 
-/* Button: chunky, presses down on click */
-.button {
-  margin: var(--px);
-  padding: var(--space-sm) var(--space-md);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 0;
-  color: var(--color-bg-dark);
-  background-color: var(--color-accent);
-  box-shadow:
-    0 calc(var(--px) * -1) 0 0 var(--color-border),
-    0 var(--px) 0 0 var(--color-border),
-    calc(var(--px) * -1) 0 0 0 var(--color-border),
-    var(--px) 0 0 0 var(--color-border),
-    inset 0 calc(var(--px) * -1) 0 0 rgb(0 0 0 / 0.3),
-    0 calc(var(--px) * 2) 0 0 var(--color-border);
-  cursor: pointer;
-}
-
-.button:hover {
-  filter: brightness(1.1);
-}
-
-.button:active {
-  transform: translateY(var(--px));
-  box-shadow:
-    0 calc(var(--px) * -1) 0 0 var(--color-border),
-    0 var(--px) 0 0 var(--color-border),
-    calc(var(--px) * -1) 0 0 0 var(--color-border),
-    var(--px) 0 0 0 var(--color-border);
-}
-
-.button:focus-visible {
-  outline: var(--px) dashed var(--color-accent-blue);
-  outline-offset: calc(var(--px) * 2);
+.intro__next {
+  max-width: 46rem;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  color: var(--color-accent-orange);
+  border-top: 2px dashed var(--color-muted);
 }
 
 /* Footer */
 .site-footer {
-  padding-block: var(--space-md) var(--space-lg);
+  padding-block: var(--space-lg);
   color: var(--color-muted);
+}
+
+.site-footer__meta {
+  margin-top: var(--space-xs);
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Test page
+   ========================================================================== */
+.test-intro {
+  max-width: 46rem;
+  margin-bottom: var(--space-lg);
+  color: var(--color-muted);
+}
+
+.test-summary {
+  margin-bottom: var(--space-md);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.test-summary--pass {
+  color: var(--color-accent-green);
+}
+
+.test-summary--fail {
+  color: var(--color-accent-red);
+}
+
+.test-results__item {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  padding-block: var(--space-xs);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.test-results__status {
+  flex: 0 0 7rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+}
+
+.test-results__item--pass .test-results__status {
+  color: var(--color-accent-green);
+}
+
+.test-results__item--fail .test-results__status {
+  color: var(--color-accent-red);
+}
+
+.test-results__name {
+  flex: 1;
+}
+
+.test-results__error {
+  color: var(--color-accent-red);
 }
