@@ -42,6 +42,21 @@ The only judgement is choosing one of the two proposals, until every
 proposal is ranked. The import text is always shown as plain text, never as
 HTML.
 
+## Save and resume
+
+Progress is saved in the browser's local storage when you press **Start**
+and after every stamp: the proposals, the seed and your answers. Close the
+tab whenever you like. When you open the app again, it offers **Verder
+gaan** (continue where you were, or straight to the result if the ranking
+was finished) or **Opnieuw beginnen**.
+
+- Starting over, or importing a new file while there is progress, asks for
+  confirmation first.
+- **Wis gegevens** in the footer removes all stored student data from this
+  browser. The sound setting is kept; it is not student data.
+- If storage is blocked, full or holds unreadable data, the app still
+  works, and a warning says that progress is not being saved.
+
 ## Final ranking
 
 After the last comparison the **Eindrangschikking** replaces the dossiers
@@ -72,7 +87,7 @@ Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
 flow, the final ranking, the CSV export (including importing an export
-again) and the session logic.
+again), saving and loading progress, and the session logic.
 
 ## Structure
 
@@ -91,6 +106,7 @@ again) and the session logic.
 │   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
 │   ├── result.js           # Final ranking rows and comparison count (no DOM)
 │   ├── exporter.js         # Ranking to CSV text with ranking and points (no DOM)
+│   ├── progress.js         # Save, load and clear progress in storage (no DOM)
 │   ├── stamp.js            # Stamp animation timing (no DOM)
 │   ├── preferences.js      # Remembered settings such as mute (no DOM)
 │   ├── sound.js            # Stamp sound, synthesised with Web Audio

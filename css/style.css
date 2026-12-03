@@ -650,10 +650,48 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
+/* Storage warning: a paper slip on the desk, above the sheets */
+.storage-warning {
+  max-width: none;
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 700;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  border-left: calc(var(--px) * 2) solid var(--color-stamp-red);
+}
+
+/* Resume panel on the import sheet */
+.resume {
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md);
+  border: var(--px) dashed var(--color-rule);
+}
+
+.resume__title {
+  margin-bottom: var(--space-xs);
+  font-size: 1.125rem;
+}
+
+.resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+}
+
 /* Footer */
 .site-footer {
   padding-block: var(--space-lg);
   color: var(--color-desk-muted);
+}
+
+.site-footer__data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+  margin-block: var(--space-sm);
 }
 
 .site-footer__meta {

@@ -80,11 +80,31 @@
     errorUnreadable: 'Het bestand kon niet worden geopend.',
     errorUnknown: 'Het bestand kon niet worden geïmporteerd.',
 
+    resumeTitle: 'Verder waar je was?',
+    resumeSummary: function (fileName, proposals, comparisons, done) {
+      var from = fileName ? fileName + ': ' : '';
+
+      return from + proposals + ' voorstellen, ' + comparisons +
+        (comparisons === 1 ? ' vergelijking' : ' vergelijkingen') + ' gedaan.' +
+        (done ? ' De rangschikking is klaar.' : '');
+    },
+    resumeContinue: 'Verder gaan',
+    resumeRestart: 'Opnieuw beginnen',
+
+    confirmDiscard: 'Je opgeslagen voortgang gaat verloren. Wil je echt opnieuw beginnen?',
+    confirmClear: 'Alle opgeslagen gegevens van studenten worden uit deze browser gewist. Doorgaan?',
+    clearData: 'Wis gegevens',
+    clearDone: 'Alle opgeslagen gegevens zijn gewist.',
+
+    storageUnavailable: 'Je voortgang kan in deze browser niet worden bewaard. Je kunt gewoon verder, maar sluit dit venster niet voor je klaar bent.',
+    storageCorrupt: 'De opgeslagen voortgang was onleesbaar en is gewist. Importeer het bestand opnieuw om te beginnen.',
+    storageSaveFailed: 'Je laatste keuze kon niet worden bewaard. Je kunt gewoon verder, maar sluit dit venster niet voor je klaar bent.',
+
     privacy: 'Alle gegevens blijven in je browser.',
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat-, export- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat-, export-, opslag- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 
