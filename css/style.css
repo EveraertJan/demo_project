@@ -141,6 +141,11 @@ a:hover {
   border: 0;
 }
 
+/* The hidden attribute always wins over component display rules */
+[hidden] {
+  display: none !important;
+}
+
 /* ==========================================================================
    Layout
    ========================================================================== */
@@ -225,13 +230,98 @@ a:hover {
   border-bottom: 2px dashed var(--color-rule);
 }
 
-/* Intro */
-.intro__next {
+/* Button: chunky stamp block, no motion */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--px);
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-paper);
+  background-color: var(--color-stamp-red);
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--color-border),
+    0 var(--px) 0 0 var(--color-border),
+    calc(var(--px) * -1) 0 0 0 var(--color-border),
+    var(--px) 0 0 0 var(--color-border),
+    inset 0 calc(var(--px) * -1) 0 0 rgb(0 0 0 / 0.3),
+    0 calc(var(--px) * 2) 0 0 var(--color-border);
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #6f2018;
+}
+
+.button:active {
+  background-color: #571811;
+}
+
+/* Import */
+.import__intro {
+  margin-bottom: var(--space-lg);
+}
+
+.import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+}
+
+.import__hint {
+  color: var(--color-ink-muted);
+}
+
+.import__dragging {
   margin-top: var(--space-md);
-  padding-top: var(--space-md);
   font-weight: 700;
   color: var(--color-stamp-green);
+}
+
+.import--dragging {
+  outline: var(--focus-width) dashed var(--color-stamp-green);
+  outline-offset: calc(var(--focus-width) * 2);
+}
+
+.import__error {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 700;
+  color: var(--color-stamp-red);
+  border-left: var(--px) solid var(--color-stamp-red);
+}
+
+.import__summary {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
   border-top: 2px dashed var(--color-rule);
+}
+
+.import__summary-title {
+  margin-bottom: var(--space-sm);
+  font-size: 1.125rem;
+  color: var(--color-stamp-green);
+}
+
+.import__summary p + p {
+  margin-top: var(--space-xs);
+}
+
+.import__start {
+  margin-top: var(--space-md);
+}
+
+.import__note {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-muted);
 }
 
 /* Footer */
