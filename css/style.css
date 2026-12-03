@@ -1,31 +1,46 @@
 /* ==========================================================================
    Design tokens
-   A dim desk with paper-like surfaces. No remote fonts: the typewriter
-   look comes from the system monospace stack.
+   A dim desk with worn paper dossiers and faded stamp ink.
+   See STYLE.md for the rules behind these values, including the
+   contrast ratio of every text colour against its background.
+   No remote fonts: the app must work offline.
    ========================================================================== */
 :root {
-  /* Palette */
-  --color-bg: #1b1b1b;            /* desk */
-  --color-bg-dark: #0f0f0f;
-  --color-surface: #2b2b2b;       /* paper dossier */
-  --color-surface-shade: #222222;
-  --color-text: #e8e8e8;
-  --color-text-strong: #ffffff;
-  --color-muted: #8c8c8c;
-  --color-border: #000000;
-  --color-accent: #ff1493;        /* hot pink: primary accent */
-  --color-accent-orange: #ff8c00;
-  --color-accent-blue: #3cb4ff;
-  --color-accent-green: #61ce3c;
-  --color-accent-red: #ff5555;
+  /* Desk (page background) */
+  --color-desk: #2b2820;
+  --color-desk-text: #ebe2c8;       /* 11.4:1 on desk */
+  --color-desk-muted: #b3a88a;      /*  6.2:1 on desk */
+  --color-desk-red: #e88a76;        /*  5.8:1 on desk */
+  --color-desk-green: #a9c46c;      /*  7.6:1 on desk */
 
-  /* Typography: local system fonts only, so the app works offline */
-  --font-display: "Courier New", ui-monospace, monospace;
-  --font-body: "Courier New", ui-monospace, monospace;
-  --font-size-body: 1.25rem;
+  /* Paper (dossiers, sections) */
+  --color-paper: #e3d9bf;
+  --color-paper-shade: #cfc3a4;
+  --color-ink: #1f1a12;             /* 12.3:1 on paper */
+  --color-ink-muted: #574d3a;       /*  5.9:1 on paper */
+
+  /* Stamp inks, used on paper */
+  --color-stamp-red: #8a2a1f;       /*  6.2:1 on paper */
+  --color-stamp-green: #4b5e2a;     /*  5.1:1 on paper */
+
+  /* Lines and focus */
+  --color-border: #14120d;
+  --color-rule: #8f8468;            /* dashed dividers on paper (decorative) */
+  --color-focus-desk: #e0b04a;      /*  7.3:1 on desk */
+  --color-focus-paper: var(--color-ink);
+
+  /* Typography: local fonts only.
+     Display keeps the typewriter feel for short text; body uses the
+     sturdier system monospace fonts, which read better at length. */
+  --font-display: "Courier New", Courier, monospace;
+  --font-body: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-size-body: 1.125rem;       /* 18px */
+  --line-height-body: 1.6;
+  --measure: 65ch;                  /* max line length for running text */
 
   /* Pixel grid: every border and offset is a multiple of this */
   --px: 4px;
+  --focus-width: 3px;
 
   /* Spacing */
   --space-xs: 0.25rem;
@@ -35,31 +50,42 @@
   --space-xl: 4rem;
 
   --max-width: 60rem;
+
+  /* Focus ring colour for the current context (overridden on paper) */
+  --focus-color: var(--color-focus-desk);
 }
 
 /* ==========================================================================
    Base
    ========================================================================== */
+html {
+  color-scheme: dark;
+}
+
 body {
   display: flex;
   flex-direction: column;
   font-family: var(--font-body);
   font-size: var(--font-size-body);
-  line-height: 1.4;
-  color: var(--color-text);
-  background-color: var(--color-bg);
+  line-height: var(--line-height-body);
+  color: var(--color-desk-text);
+  background-color: var(--color-desk);
   /* Faint diagonal texture so the desk is not a flat fill */
   background-image: repeating-linear-gradient(
     45deg,
     transparent 0 var(--px),
     rgb(0 0 0 / 0.08) var(--px) calc(var(--px) * 2)
   );
-  -webkit-font-smoothing: none;
 }
 
 main {
   flex: 1;
   padding-block: var(--space-lg);
+}
+
+/* Main is a skip-link target; it should not show a ring when focused that way */
+main:focus {
+  outline: none;
 }
 
 h1,
@@ -72,18 +98,47 @@ h3 {
   text-transform: uppercase;
 }
 
+p {
+  max-width: var(--measure);
+}
+
+/* Links are always underlined, so they never rely on colour alone */
 a {
-  color: var(--color-accent-blue);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
 }
 
 ::selection {
-  color: var(--color-text-strong);
-  background-color: var(--color-accent);
+  color: var(--color-paper);
+  background-color: var(--color-stamp-red);
 }
 
 :focus-visible {
-  outline: var(--px) dashed var(--color-accent-blue);
-  outline-offset: calc(var(--px) * 2);
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-width);
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+/* Hide visually, keep for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ==========================================================================
@@ -100,6 +155,23 @@ a {
    Components
    ========================================================================== */
 
+/* Skip link: hidden until focused with the keyboard */
+.skip-link {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  z-index: 10;
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 700;
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 /* Header */
 .site-header {
   padding-block: var(--space-xl) var(--space-md);
@@ -107,25 +179,25 @@ a {
 
 .site-header__title {
   font-size: 3rem;
-  color: var(--color-accent);
+  color: var(--color-desk-red);
   text-shadow: var(--px) var(--px) 0 var(--color-border);
 }
 
 .site-header__tagline {
-  max-width: 40rem;
   margin-top: var(--space-sm);
-  color: var(--color-muted);
+  color: var(--color-desk-muted);
 }
 
-/* Section: a sheet hovering above the desk */
+/* Section: a paper dossier lying slightly above the desk */
 .section {
-  --lift: calc(var(--px) * 3);  /* how high the sheet floats */
+  --lift: calc(var(--px) * 3);
+  --focus-color: var(--color-focus-paper);
 
   position: relative;
   margin-block: var(--space-xl);
   padding: var(--space-lg);
-  color: var(--color-text);
-  background-color: var(--color-surface);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
   box-shadow:
     /* pixel outline */
     0 calc(var(--px) * -1) 0 0 var(--color-border),
@@ -133,38 +205,39 @@ a {
     calc(var(--px) * -1) 0 0 0 var(--color-border),
     var(--px) 0 0 0 var(--color-border),
     /* inner shade along bottom/right edge */
-    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-surface-shade),
-    /* stepped drop shadow: a hard core plus a lighter halo, offset by --lift */
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-paper-shade),
+    /* stepped drop shadow onto the desk */
     var(--lift) calc(var(--lift) * 2) 0 0 rgb(0 0 0 / 0.55),
-    calc(var(--lift) + var(--px)) calc(var(--lift) * 2 + var(--px)) 0 0 rgb(0 0 0 / 0.2);
+    calc(var(--lift) + var(--px)) calc(var(--lift) * 2 + var(--px)) 0 0 rgb(0 0 0 / 0.25);
   transform: translateY(calc(var(--lift) * -1));
+}
+
+.section ::selection {
+  color: var(--color-paper);
+  background-color: var(--color-ink);
 }
 
 .section__title {
   margin-bottom: var(--space-md);
   padding-bottom: var(--space-sm);
-  font-size: 1rem;
-  color: var(--color-accent-orange);
-  border-bottom: 2px dashed var(--color-muted);
+  font-size: 1.25rem;
+  color: var(--color-stamp-red);
+  border-bottom: 2px dashed var(--color-rule);
 }
 
 /* Intro */
-.intro__body {
-  max-width: 46rem;
-}
-
 .intro__next {
-  max-width: 46rem;
   margin-top: var(--space-md);
   padding-top: var(--space-md);
-  color: var(--color-accent-orange);
-  border-top: 2px dashed var(--color-muted);
+  font-weight: 700;
+  color: var(--color-stamp-green);
+  border-top: 2px dashed var(--color-rule);
 }
 
 /* Footer */
 .site-footer {
   padding-block: var(--space-lg);
-  color: var(--color-muted);
+  color: var(--color-desk-muted);
 }
 
 .site-footer__meta {
@@ -174,51 +247,52 @@ a {
 
 /* ==========================================================================
    Test page
+   Pass/fail is always shown as a word too, never by colour alone.
    ========================================================================== */
 .test-intro {
-  max-width: 46rem;
   margin-bottom: var(--space-lg);
-  color: var(--color-muted);
+  color: var(--color-ink-muted);
 }
 
 .test-summary {
   margin-bottom: var(--space-md);
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .test-summary--pass {
-  color: var(--color-accent-green);
+  color: var(--color-stamp-green);
 }
 
 .test-summary--fail {
-  color: var(--color-accent-red);
+  color: var(--color-stamp-red);
 }
 
 .test-results__item {
   display: flex;
   gap: var(--space-sm);
   align-items: baseline;
-  padding-block: var(--space-xs);
-  border-bottom: 1px solid var(--color-border);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .test-results__status {
-  flex: 0 0 7rem;
+  flex: 0 0 8rem;
   font-family: var(--font-display);
-  font-size: 0.8125rem;
+  font-size: 1rem;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .test-results__item--pass .test-results__status {
-  color: var(--color-accent-green);
+  color: var(--color-stamp-green);
 }
 
 .test-results__item--fail .test-results__status {
-  color: var(--color-accent-red);
+  color: var(--color-stamp-red);
 }
 
 .test-results__name {
@@ -226,5 +300,33 @@ a {
 }
 
 .test-results__error {
-  color: var(--color-accent-red);
+  color: var(--color-stamp-red);
+}
+
+/* ==========================================================================
+   Accessibility preferences
+   ========================================================================== */
+
+/* Respect reduced motion everywhere, including future animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows high contrast: shadows are dropped, so give dossiers a real border */
+@media (forced-colors: active) {
+  .section {
+    border: 2px solid CanvasText;
+    transform: none;
+  }
+
+  .site-header__title {
+    text-shadow: none;
+  }
 }

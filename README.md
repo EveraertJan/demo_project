@@ -58,7 +58,8 @@ logic.
 - **Safe rendering.** Imported data is rendered with `textContent`, never
   with `innerHTML`.
 - **CSS.** BEM-style class names; colours, spacing and sizes come from the
-  custom properties in `:root`.
+  custom properties in `:root`. Visual and accessibility rules are in
+  `STYLE.md` in the project root, next to `AGENTS.md`.
 - **Formatting.** 2-space indentation, LF line endings (see
   `.editorconfig`).
 

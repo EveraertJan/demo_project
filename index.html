@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main" data-text="skipLink"></a>
+
   <header class="site-header">
     <div class="container">
       <h1 class="site-header__title" data-text="title"></h1>
@@ -16,7 +18,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="main" tabindex="-1">
     <section class="section intro" aria-labelledby="intro-title">
       <h2 class="section__title" id="intro-title" data-text="introTitle"></h2>
       <p class="intro__body" data-text="introBody"></p>

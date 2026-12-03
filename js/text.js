@@ -8,6 +8,7 @@
   var Ranker = global.Ranker = global.Ranker || {};
 
   Ranker.text = {
+    skipLink: 'Naar de inhoud',
     title: 'VoorstelRanker',
     tagline: 'Projectvoorstellen van sterk naar zwak rangschikken.',
 
