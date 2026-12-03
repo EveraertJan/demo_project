@@ -638,6 +638,93 @@
     assertDeepEqual(first, second);
   });
 
+  /* Final ranking */
+
+  /**
+   * Answer every pair of a session from a hidden order until it is done.
+   */
+  function completeSession(proposals, seed, bestFirstIds) {
+    var position = {};
+    var session = Ranker.session.create(proposals, seed);
+
+    bestFirstIds.forEach(function (id, index) {
+      position[id] = index;
+    });
+
+    var view = Ranker.compare.current(session);
+
+    while (!view.done) {
+      var winner = position[view.left.id] < position[view.right.id] ? view.left : view.right;
+
+      session = Ranker.compare.answer(session, winner.id);
+      view = Ranker.compare.current(session);
+    }
+
+    return session;
+  }
+
+  test('Final ranking lists every proposal best first with ranks 1 to n', function () {
+    [2, 3, 12, 30].forEach(function (n) {
+      var proposals = proposalList(n);
+      var ids = proposals.map(function (proposal) {
+        return proposal.id;
+      });
+      var bestFirst = Ranker.ranking.shuffle(ids, 'result-order-' + n);
+      var result = Ranker.result.build(completeSession(proposals, 'result-' + n, bestFirst));
+
+      assertEqual(result.rows.length, n);
+      assertDeepEqual(
+        result.rows.map(function (row) {
+          return row.rank;
+        }),
+        ids.map(function (id, index) {
+          return index + 1;
+        }),
+        'Ranks must be 1..n without gaps for n = ' + n
+      );
+      assertDeepEqual(
+        result.rows.map(function (row) {
+          return row.proposal.id;
+        }),
+        bestFirst,
+        'Rank 1 must be the best proposal for n = ' + n
+      );
+    });
+  });
+
+  test('Final ranking keeps the full proposal for every row', function () {
+    var proposals = proposalList(4);
+    var ids = proposals.map(function (proposal) {
+      return proposal.id;
+    });
+    var result = Ranker.result.build(completeSession(proposals, 'result-full', ids));
+
+    result.rows.forEach(function (row) {
+      assert(proposals.indexOf(row.proposal) !== -1, 'Expected the original proposal object');
+      assert(row.proposal.name && row.proposal.description, 'Expected name and description');
+    });
+  });
+
+  test('Final ranking reports the number of comparisons made', function () {
+    var proposals = proposalList(10);
+    var ids = proposals.map(function (proposal) {
+      return proposal.id;
+    });
+    var session = completeSession(proposals, 'result-count', ids.slice().reverse());
+    var result = Ranker.result.build(session);
+
+    assertEqual(result.comparisons, session.answers.length);
+    assert(result.comparisons <= Ranker.ranking.comparisonLimit(10), 'Within the comparison limit');
+  });
+
+  test('Final ranking is refused while comparisons remain', function () {
+    var session = Ranker.session.create(proposalList(3), 'result-early');
+
+    assertThrows(function () {
+      Ranker.result.build(session);
+    });
+  });
+
   /* Stamp animation timing */
 
   test('Stamp sequence gives a usable next pair within 600 ms', function () {

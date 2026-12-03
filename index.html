@@ -69,7 +69,14 @@
 
       <p class="visually-hidden" id="stamp-help" data-text="stampHelp"></p>
       <p class="visually-hidden" role="status" data-compare-status></p>
-      <p class="compare__done" role="status" data-compare-done tabindex="-1" hidden></p>
+    </section>
+
+    <section class="section result" aria-labelledby="result-title" data-result hidden>
+      <h2 class="section__title" id="result-title" tabindex="-1" data-result-title data-text="resultTitle"></h2>
+      <p class="result__summary" data-result-summary></p>
+      <p class="result__hint" data-text="resultHint"></p>
+
+      <ol class="ranking" role="list" data-ranking></ol>
     </section>
   </main>
 
@@ -89,6 +96,7 @@
   <script src="js/session.js"></script>
   <script src="js/importer.js"></script>
   <script src="js/compare.js"></script>
+  <script src="js/result.js"></script>
   <script src="js/stamp.js"></script>
   <script src="js/preferences.js"></script>
   <script src="js/sound.js"></script>

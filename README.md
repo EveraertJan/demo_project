@@ -42,13 +42,20 @@ The only judgement is choosing one of the two proposals, until every
 proposal is ranked. The import text is always shown as plain text, never as
 HTML.
 
+## Final ranking
+
+After the last comparison the **Eindrangschikking** replaces the dossiers
+automatically. It lists every proposal from best (rank 1) to worst, with
+the student's name and a description you can expand, and shows how many
+comparisons were made. Ranks are always 1 to n, unique and without gaps.
+
 ## Run the tests
 
 Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 **mislukt**, and the summary at the top shows how many tests passed. The
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
-flow and the session logic.
+flow, the final ranking and the session logic.
 
 ## Structure
 
@@ -65,6 +72,7 @@ flow and the session logic.
 │   ├── session.js          # Proposals, seed and answers (no DOM)
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
 │   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
+│   ├── result.js           # Final ranking rows and comparison count (no DOM)
 │   ├── stamp.js            # Stamp animation timing (no DOM)
 │   ├── preferences.js      # Remembered settings such as mute (no DOM)
 │   ├── sound.js            # Stamp sound, synthesised with Web Audio

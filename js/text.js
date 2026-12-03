@@ -37,9 +37,16 @@
     soundLabel: 'Stempelgeluid',
     soundOn: 'aan',
     soundOff: 'uit',
-    compareDone: function (count) {
-      return 'Alle voorstellen zijn gerangschikt in ' + count + ' vergelijkingen. De eindrangschikking volgt in een volgende stap.';
+    resultTitle: 'Eindrangschikking',
+    resultSummary: function (proposals, comparisons) {
+      return proposals + ' voorstellen gerangschikt in ' + comparisons +
+        (comparisons === 1 ? ' vergelijking.' : ' vergelijkingen.');
     },
+    resultHint: 'Plaats 1 is het beste voorstel. Open een beschrijving om ze na te lezen.',
+    rankLabel: function (rank) {
+      return 'Plaats ' + rank;
+    },
+    showDescription: 'Beschrijving',
 
     errorEmptyFile: 'Het bestand is leeg.',
     errorMissingColumns: function (columns) {
@@ -73,7 +80,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 

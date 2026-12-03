@@ -576,10 +576,66 @@ a:hover {
   border: var(--px) dashed var(--color-rule);
 }
 
-.compare__done {
-  margin-top: var(--space-lg);
+/* Result: the final ranking, best first */
+.result__summary {
   font-weight: 700;
   color: var(--color-stamp-green);
+}
+
+.result__hint {
+  margin-bottom: var(--space-lg);
+  color: var(--color-ink-muted);
+}
+
+.ranking__item {
+  display: flex;
+  gap: var(--space-md);
+  align-items: baseline;
+  padding-block: var(--space-md);
+  border-top: 2px dashed var(--color-rule);
+}
+
+.ranking__item:last-child {
+  border-bottom: 2px dashed var(--color-rule);
+}
+
+.ranking__rank {
+  flex: 0 0 4ch;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--color-stamp-red);
+}
+
+.ranking__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ranking__name {
+  font-size: 1.125rem;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.ranking__details {
+  margin-top: var(--space-xs);
+}
+
+.ranking__details summary {
+  width: fit-content;
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.ranking__description {
+  margin-top: var(--space-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Footer */
