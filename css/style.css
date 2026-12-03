@@ -199,7 +199,8 @@ a:hover {
   --focus-color: var(--color-focus-paper);
 
   position: relative;
-  margin-block: var(--space-xl);
+  /* Small top margin: the app has no page header above the sheets */
+  margin-block: var(--space-md) var(--space-xl);
   padding: var(--space-lg);
   color: var(--color-ink);
   background-color: var(--color-paper);
@@ -319,10 +320,45 @@ a:hover {
   margin-top: var(--space-md);
 }
 
+/* Secondary button: ink on paper, for settings rather than judgements */
+.button--secondary {
+  color: var(--color-ink);
+  background-color: var(--color-paper-shade);
+}
+
+.button--secondary:hover {
+  background-color: #bfb293;
+}
+
+.button--secondary:active {
+  background-color: #b0a283;
+}
+
+.compare__pairs[aria-busy="true"] .dossier {
+  cursor: progress;
+}
+
 /* Compare: two equal paper dossiers side by side */
-.compare__hint {
+.compare__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--space-lg);
+}
+
+.compare__hint {
   color: var(--color-ink-muted);
+}
+
+.sound-toggle {
+  gap: var(--space-sm);
+}
+
+.sound-toggle__state {
+  min-width: 3ch;
+  text-align: left;
 }
 
 .compare__pairs {
@@ -333,8 +369,17 @@ a:hover {
 }
 
 .dossier {
+  /* The mouse is the stamp: click anywhere on a dossier to stamp it.
+     Hotspot is the bottom centre of the stamp pad. */
+  --stamp-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'><rect x='12' y='1' width='8' height='14' fill='%235a4a36' stroke='%2314120d' stroke-width='2'/><rect x='3' y='15' width='26' height='10' fill='%233a3126' stroke='%2314120d' stroke-width='2'/><rect x='3' y='25' width='26' height='5' fill='%234b5e2a' stroke='%2314120d' stroke-width='2'/></svg>") 16 30;
+  --stamp-x: 50%;
+  --stamp-y: 45%;
+
+  position: relative;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  cursor: var(--stamp-cursor), pointer;
   height: 30rem;
   padding: var(--space-md);
   color: var(--color-ink);
@@ -352,7 +397,7 @@ a:hover {
   border-bottom: 2px dashed var(--color-rule);
 }
 
-/* Long descriptions scroll here; the stamp area below stays visible */
+/* Long descriptions scroll here; the dossier keeps its size */
 .dossier__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -362,15 +407,173 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-.dossier__stamp {
-  flex: 0 0 auto;
-  margin-top: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: 2px dashed var(--color-rule);
+
+/*
+ * Stamp sequence. Timings follow js/stamp.js:
+ * stamp 240ms (lands at 55%), slide out 150ms, slide in 170ms.
+ */
+.dossier__stamp-tool,
+.dossier__imprint {
+  position: absolute;
+  top: var(--stamp-y);
+  left: var(--stamp-x);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
 }
 
-.dossier__choose {
-  width: 100%;
+/* The rubber stamp: a dark block with a handle, pixel edged */
+.dossier__stamp-tool {
+  width: 9rem;
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  margin-left: -4.5rem;
+  background-color: #3a3126;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--color-border),
+    0 var(--px) 0 0 var(--color-border),
+    calc(var(--px) * -1) 0 0 0 var(--color-border),
+    var(--px) 0 0 0 var(--color-border);
+}
+
+.dossier__stamp-tool::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2.5rem;
+  height: 3.5rem;
+  margin-left: -1.25rem;
+  content: "";
+  background-color: #5a4a36;
+  box-shadow: 0 0 0 var(--px) var(--color-border);
+}
+
+/*
+ * The "BETER" mark the stamp leaves behind: straight, pixel-art letters
+ * (an original 5x7 pixel font drawn as inline SVG) in green stamp ink,
+ * inside a thin notched double frame.
+ */
+.dossier__imprint {
+  --ink-px: 6px;                          /* letter pixel */
+  --frame-px: 3px;                        /* frame line */
+  --ink: var(--color-stamp-green);
+
+  width: calc(var(--ink-px) * 29 + var(--ink-px) * 8);
+  height: calc(var(--ink-px) * 7 + var(--ink-px) * 8);
+  font-size: 0;            /* the text is drawn by the SVG below */
+  color: transparent;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 7' shape-rendering='crispEdges' fill='%234b5e2a'><rect x='0' y='0' width='4' height='1'/><rect x='0' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='0' y='3' width='4' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='0' y='5' width='1' height='1'/><rect x='4' y='5' width='1' height='1'/><rect x='0' y='6' width='4' height='1'/><rect x='6' y='0' width='5' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='6' y='3' width='4' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='6' y='6' width='5' height='1'/><rect x='12' y='0' width='5' height='1'/><rect x='14' y='1' width='1' height='1'/><rect x='14' y='2' width='1' height='1'/><rect x='14' y='3' width='1' height='1'/><rect x='14' y='4' width='1' height='1'/><rect x='14' y='5' width='1' height='1'/><rect x='14' y='6' width='1' height='1'/><rect x='18' y='0' width='5' height='1'/><rect x='18' y='1' width='1' height='1'/><rect x='18' y='2' width='1' height='1'/><rect x='18' y='3' width='4' height='1'/><rect x='18' y='4' width='1' height='1'/><rect x='18' y='5' width='1' height='1'/><rect x='18' y='6' width='5' height='1'/><rect x='24' y='0' width='4' height='1'/><rect x='24' y='1' width='1' height='1'/><rect x='28' y='1' width='1' height='1'/><rect x='24' y='2' width='1' height='1'/><rect x='28' y='2' width='1' height='1'/><rect x='24' y='3' width='4' height='1'/><rect x='24' y='4' width='1' height='1'/><rect x='26' y='4' width='1' height='1'/><rect x='24' y='5' width='1' height='1'/><rect x='27' y='5' width='1' height='1'/><rect x='24' y='6' width='1' height='1'/><rect x='28' y='6' width='1' height='1'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: calc(var(--ink-px) * 29) calc(var(--ink-px) * 7);
+  box-shadow:
+    /* outer frame with notched pixel corners */
+    0 calc(var(--frame-px) * -1) 0 0 var(--ink),
+    0 var(--frame-px) 0 0 var(--ink),
+    calc(var(--frame-px) * -1) 0 0 0 var(--ink),
+    var(--frame-px) 0 0 0 var(--ink);
+  mix-blend-mode: multiply;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+}
+
+/* Inner frame, one ink pixel inside the outer one */
+.dossier__imprint::after {
+  position: absolute;
+  inset: calc(var(--frame-px) * 2);
+  content: "";
+  border: var(--frame-px) solid var(--ink);
+}
+
+.dossier--stamped .dossier__stamp-tool {
+  animation: stamp-tool 240ms ease-in forwards;
+}
+
+.dossier--stamped .dossier__imprint {
+  animation: stamp-imprint 240ms steps(1, end) forwards;
+}
+
+@keyframes stamp-tool {
+  0% {
+    opacity: 1;
+    transform: translateY(-6rem);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-6rem);
+  }
+}
+
+@keyframes stamp-imprint {
+  0%,
+  54% {
+    opacity: 0;
+  }
+
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Both dossiers slide away... */
+.compare__pairs--leaving .dossier {
+  opacity: 0;
+  transition: transform 150ms ease-in, opacity 150ms ease-in;
+}
+
+.compare__pairs--leaving .dossier[data-dossier="left"] {
+  transform: translateX(-40%);
+}
+
+.compare__pairs--leaving .dossier[data-dossier="right"] {
+  transform: translateX(40%);
+}
+
+/* ...and the next two slide in */
+.compare__pairs--entering .dossier {
+  animation: dossier-in 170ms ease-out both;
+}
+
+@keyframes dossier-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Stamp field: a dashed box at the foot of each dossier. A click can land
+   anywhere; keyboard stamps land in the middle of this field. */
+.dossier__stamp-field {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  height: 7.5rem;
+  margin-top: var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+  border: var(--px) dashed var(--color-rule);
 }
 
 .compare__done {

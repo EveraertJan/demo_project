@@ -27,11 +27,20 @@ error with the row number where relevant.
 
 Press **Start** after an import. Two dossiers of equal size appear side by
 side, each with the student's name and full description. A long description
-scrolls inside its own dossier, so the choice button below it stays visible.
+scrolls inside its own dossier.
 
-The only judgement is choosing one of the two proposals. After a choice the
-next pair appears automatically, until every proposal is ranked. The import
-text is always shown as plain text, never as HTML.
+The mouse is a rubber stamp. Click anywhere on the better dossier to stamp
+it at that spot: the stamp comes down, leaves a straight pixel **BETER**
+imprint, and the next pair slides in (560 ms in total; instant with reduced
+motion). Each dossier has a dashed **Stempelvak** at the bottom as a natural
+place to stamp, but a click anywhere counts. With the keyboard, Tab to a
+dossier and press Enter or Space: the same stamp lands in its Stempelvak.
+**Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
+remembered.
+
+The only judgement is choosing one of the two proposals, until every
+proposal is ranked. The import text is always shown as plain text, never as
+HTML.
 
 ## Run the tests
 
@@ -56,6 +65,9 @@ flow and the session logic.
 │   ├── session.js          # Proposals, seed and answers (no DOM)
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
 │   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
+│   ├── stamp.js            # Stamp animation timing (no DOM)
+│   ├── preferences.js      # Remembered settings such as mute (no DOM)
+│   ├── sound.js            # Stamp sound, synthesised with Web Audio
 │   └── main.js             # DOM wiring for the app
 ├── tests/
 │   ├── tests.html          # Test runner page
@@ -90,10 +102,18 @@ flow and the session logic.
 
 ## Assets and licences
 
-The app currently uses no image, font or sound files: the typewriter look
-comes from the local system monospace stack, so nothing is loaded from the
-network. Any asset added later must be original or openly licensed, with its
-licence listed in the repository.
+The app uses no image, font or sound files, and nothing is loaded from the
+network. Every visual and sound is original and made in this repository:
+
+| Asset | Made with | Licence |
+|---|---|---|
+| Typewriter look | Local system monospace fonts (`css/style.css`) | No font files shipped |
+| Rubber stamp, stamp cursor and stamp field | CSS shapes and an inline SVG cursor (`css/style.css`) | Original work for this project, no third-party content |
+| "BETER" imprint | Original 5×7 pixel font, drawn as inline SVG (`css/style.css`) | Original work for this project, no third-party content |
+| Stamp sound | Synthesised at runtime with the Web Audio API (`js/sound.js`) | Original work for this project, no third-party content |
+
+Any asset added later must be original or openly licensed, and listed in
+this table with its licence.
 
 `examples/proposals.csv` contains fictional data only. Never commit real
 student data.

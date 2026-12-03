@@ -11,14 +11,9 @@
 <body>
   <a class="skip-link" href="#main" data-text="skipLink"></a>
 
-  <header class="site-header">
-    <div class="container">
-      <h1 class="site-header__title" data-text="title"></h1>
-      <p class="site-header__tagline" data-text="tagline"></p>
-    </div>
-  </header>
-
   <main class="container" id="main" tabindex="-1">
+    <h1 class="visually-hidden" data-text="title"></h1>
+
     <section class="section import" aria-labelledby="import-title" data-import>
       <h2 class="section__title" id="import-title" data-text="importTitle"></h2>
       <p class="import__intro" data-text="importBody"></p>
@@ -42,26 +37,38 @@
 
     <section class="section compare" aria-labelledby="compare-title" data-compare hidden>
       <h2 class="section__title" id="compare-title" data-text="compareTitle"></h2>
-      <p class="compare__hint" data-text="compareHint"></p>
+      <div class="compare__toolbar">
+        <p class="compare__hint" data-text="compareHint"></p>
+        <button class="button button--secondary sound-toggle" type="button" aria-pressed="true" data-sound-toggle>
+          <span data-text="soundLabel"></span>
+          <span class="sound-toggle__state" aria-hidden="true" data-sound-state></span>
+        </button>
+      </div>
 
       <div class="compare__pairs" data-pairs>
-        <article class="dossier" data-dossier="left" aria-labelledby="dossier-left-name">
+        <article class="dossier" data-dossier="left" tabindex="0" aria-labelledby="dossier-left-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-left-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
-          <div class="dossier__stamp">
-            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
+          <div class="dossier__stamp-field" aria-hidden="true" data-stamp-field>
+            <span data-text="stampField"></span>
           </div>
+          <div class="dossier__stamp-tool" aria-hidden="true"></div>
+          <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
         </article>
 
-        <article class="dossier" data-dossier="right" aria-labelledby="dossier-right-name">
+        <article class="dossier" data-dossier="right" tabindex="0" aria-labelledby="dossier-right-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-right-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
-          <div class="dossier__stamp">
-            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
+          <div class="dossier__stamp-field" aria-hidden="true" data-stamp-field>
+            <span data-text="stampField"></span>
           </div>
+          <div class="dossier__stamp-tool" aria-hidden="true"></div>
+          <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
         </article>
       </div>
 
+      <p class="visually-hidden" id="stamp-help" data-text="stampHelp"></p>
+      <p class="visually-hidden" role="status" data-compare-status></p>
       <p class="compare__done" role="status" data-compare-done tabindex="-1" hidden></p>
     </section>
   </main>
@@ -82,6 +89,9 @@
   <script src="js/session.js"></script>
   <script src="js/importer.js"></script>
   <script src="js/compare.js"></script>
+  <script src="js/stamp.js"></script>
+  <script src="js/preferences.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

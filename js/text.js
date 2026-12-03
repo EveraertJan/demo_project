@@ -10,7 +10,6 @@
   Ranker.text = {
     skipLink: 'Naar de inhoud',
     title: 'VoorstelRanker',
-    tagline: 'Projectvoorstellen van sterk naar zwak rangschikken.',
 
     importTitle: 'Voorstellen importeren',
     importBody: 'Kies een CSV-bestand of sleep het ergens in dit venster. Nodig zijn de kolommen naam en beschrijving; name en description mogen ook. Een ranking- of statuskolom mag leeg blijven.',
@@ -28,11 +27,16 @@
     startButton: 'Start',
 
     compareTitle: 'Welk voorstel is beter?',
-    compareHint: 'Kies één van de twee voorstellen. Er is geen gelijkspel en je kunt niet overslaan.',
-    chooseProposal: 'Kies dit voorstel',
-    chooseProposalLabel: function (name) {
-      return 'Kies dit voorstel: ' + name;
+    compareHint: 'Klik op het betere voorstel om het te stempelen. Er is geen gelijkspel en je kunt niet overslaan.',
+    stampHelp: 'Druk op Enter of spatie om dit voorstel als beter te stempelen.',
+    stampImprint: 'BETER',
+    stampField: 'Stempelvak',
+    stampedStatus: function (name) {
+      return name + ' gestempeld als beter. Volgend paar.';
     },
+    soundLabel: 'Stempelgeluid',
+    soundOn: 'aan',
+    soundOff: 'uit',
     compareDone: function (count) {
       return 'Alle voorstellen zijn gerangschikt in ' + count + ' vergelijkingen. De eindrangschikking volgt in een volgende stap.';
     },
@@ -69,7 +73,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 
