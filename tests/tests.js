@@ -524,6 +524,120 @@
     });
   });
 
+  /* Compare flow */
+
+  function proposalList(count) {
+    var proposals = [];
+
+    for (var i = 1; i <= count; i += 1) {
+      proposals.push({
+        id: 'p' + i,
+        name: 'Student ' + i,
+        description: 'Description of proposal ' + i
+      });
+    }
+
+    return proposals;
+  }
+
+  test('Compare shows two different full proposals first', function () {
+    var proposals = proposalList(5);
+    var session = Ranker.session.create(proposals, 'compare-start');
+    var view = Ranker.compare.current(session);
+
+    assertEqual(view.done, false);
+    assert(view.left.id !== view.right.id, 'Expected two different proposals');
+    assert(view.left.name && view.left.description, 'Expected the full left proposal');
+    assert(view.right.name && view.right.description, 'Expected the full right proposal');
+    assert(proposals.indexOf(view.left) !== -1 && proposals.indexOf(view.right) !== -1,
+      'Expected proposals from the session');
+    assertEqual(session.answers.length, 0);
+  });
+
+  test('Compare records the shown pair and moves to the next one', function () {
+    var session = Ranker.session.create(proposalList(4), 'compare-answer');
+    var view = Ranker.compare.current(session);
+    var updated = Ranker.compare.answer(session, view.left.id);
+    var next = Ranker.compare.current(updated);
+
+    assertDeepEqual(updated.answers[0], {
+      leftId: view.left.id,
+      rightId: view.right.id,
+      winnerId: view.left.id
+    });
+    assertEqual(session.answers.length, 0);
+    assert(next.left.id !== next.right.id, 'Expected a fresh pair');
+  });
+
+  test('Compare rejects a winner outside the shown pair', function () {
+    var session = Ranker.session.create(proposalList(3), 'compare-foreign');
+    var view = Ranker.compare.current(session);
+    var outsider = 'p1';
+
+    if (view.left.id === outsider || view.right.id === outsider) {
+      outsider = 'p2';
+    }
+
+    if (view.left.id === outsider || view.right.id === outsider) {
+      outsider = 'p3';
+    }
+
+    assertThrows(function () {
+      Ranker.compare.answer(session, outsider);
+    });
+  });
+
+  test('Compare rejects an answer once the ranking is complete', function () {
+    var session = Ranker.session.create(proposalList(2), 'compare-done');
+    var view = Ranker.compare.current(session);
+    var done = Ranker.compare.answer(session, view.right.id);
+
+    assertEqual(Ranker.compare.current(done).done, true);
+    assertThrows(function () {
+      Ranker.compare.answer(done, view.left.id);
+    });
+  });
+
+  test('Compare reaches the hidden ranking within the comparison limit', function () {
+    [2, 3, 10, 30].forEach(function (n) {
+      var proposals = proposalList(n);
+      var judge = hiddenJudge(proposals.map(function (proposal) {
+        return proposal.id;
+      }), 'compare-' + n);
+      var session = Ranker.session.create(proposals, 'compare-seed-' + n);
+      var view = Ranker.compare.current(session);
+
+      while (!view.done) {
+        var winnerId = judge.isBetter(view.left.id, view.right.id)
+          ? view.left.id
+          : view.right.id;
+
+        session = Ranker.compare.answer(session, winnerId);
+        view = Ranker.compare.current(session);
+      }
+
+      assertDeepEqual(
+        view.ranking.map(function (proposal) {
+          return proposal.id;
+        }),
+        judge.bestFirst,
+        'Wrong ranking for n = ' + n
+      );
+      assert(
+        session.answers.length <= Ranker.ranking.comparisonLimit(n),
+        'Too many comparisons for n = ' + n
+      );
+    });
+  });
+
+  test('Compare asks the same pair every time for the same session', function () {
+    var session = Ranker.session.create(proposalList(8), 'compare-repeat');
+    var first = Ranker.compare.current(session);
+    var second = Ranker.compare.current(session);
+
+    assertDeepEqual(first, second);
+  });
+
   /* Session */
 
   test('Session starts with proposals, a seed and no answers', function () {
