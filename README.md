@@ -27,11 +27,18 @@ error with the row number where relevant.
 
 Press **Start** after an import. Two dossiers of equal size appear side by
 side, each with the student's name and full description. A long description
-scrolls inside its own dossier, so the choice button below it stays visible.
+scrolls inside its own dossier.
 
-The only judgement is choosing one of the two proposals. After a choice the
-next pair appears automatically, until every proposal is ranked. The import
-text is always shown as plain text, never as HTML.
+The mouse is a rubber stamp. Click anywhere on the better dossier to stamp
+it at that spot: the stamp comes down, leaves a **BETER** imprint, and the
+next pair slides in (560 ms in total; instant with reduced motion). With the
+keyboard, Tab to a dossier and press Enter or Space for the same stamp.
+**Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
+remembered.
+
+The only judgement is choosing one of the two proposals, until every
+proposal is ranked. The import text is always shown as plain text, never as
+HTML.
 
 ## Run the tests
 
