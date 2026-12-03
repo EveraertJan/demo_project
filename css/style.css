@@ -319,10 +319,45 @@ a:hover {
   margin-top: var(--space-md);
 }
 
+/* Secondary button: ink on paper, for settings rather than judgements */
+.button--secondary {
+  color: var(--color-ink);
+  background-color: var(--color-paper-shade);
+}
+
+.button--secondary:hover {
+  background-color: #bfb293;
+}
+
+.button--secondary:active {
+  background-color: #b0a283;
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+}
+
 /* Compare: two equal paper dossiers side by side */
-.compare__hint {
+.compare__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--space-lg);
+}
+
+.compare__hint {
   color: var(--color-ink-muted);
+}
+
+.sound-toggle {
+  gap: var(--space-sm);
+}
+
+.sound-toggle__state {
+  min-width: 3ch;
+  text-align: left;
 }
 
 .compare__pairs {
@@ -333,8 +368,10 @@ a:hover {
 }
 
 .dossier {
+  position: relative;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   height: 30rem;
   padding: var(--space-md);
   color: var(--color-ink);
@@ -371,6 +408,130 @@ a:hover {
 
 .dossier__choose {
   width: 100%;
+}
+
+/*
+ * Stamp sequence. Timings follow js/stamp.js:
+ * stamp 240ms (lands at 55%), slide out 150ms, slide in 170ms.
+ */
+.dossier__stamp-tool,
+.dossier__imprint {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The rubber stamp: a dark block with a handle, pixel edged */
+.dossier__stamp-tool {
+  width: 9rem;
+  height: 2.5rem;
+  margin-left: -4.5rem;
+  background-color: #3a3126;
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--color-border),
+    0 var(--px) 0 0 var(--color-border),
+    calc(var(--px) * -1) 0 0 0 var(--color-border),
+    var(--px) 0 0 0 var(--color-border);
+}
+
+.dossier__stamp-tool::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2.5rem;
+  height: 3.5rem;
+  margin-left: -1.25rem;
+  content: "";
+  background-color: #5a4a36;
+  box-shadow: 0 0 0 var(--px) var(--color-border);
+}
+
+/* The "BETER" mark the stamp leaves behind */
+.dossier__imprint {
+  padding: var(--space-xs) var(--space-md);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-stamp-red);
+  background-color: rgb(227 217 191 / 0.75);
+  border: var(--px) double var(--color-stamp-red);
+  transform: translate(-50%, 0) rotate(-8deg);
+}
+
+.dossier--stamped .dossier__stamp-tool {
+  animation: stamp-tool 240ms ease-in forwards;
+}
+
+.dossier--stamped .dossier__imprint {
+  animation: stamp-imprint 240ms steps(1, end) forwards;
+}
+
+@keyframes stamp-tool {
+  0% {
+    opacity: 1;
+    transform: translateY(-12rem);
+  }
+
+  55% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-12rem);
+  }
+}
+
+@keyframes stamp-imprint {
+  0%,
+  54% {
+    opacity: 0;
+  }
+
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Both dossiers slide away... */
+.compare__pairs--leaving .dossier {
+  opacity: 0;
+  transition: transform 150ms ease-in, opacity 150ms ease-in;
+}
+
+.compare__pairs--leaving .dossier[data-dossier="left"] {
+  transform: translateX(-40%);
+}
+
+.compare__pairs--leaving .dossier[data-dossier="right"] {
+  transform: translateX(40%);
+}
+
+/* ...and the next two slide in */
+.compare__pairs--entering .dossier {
+  animation: dossier-in 170ms ease-out both;
+}
+
+@keyframes dossier-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .compare__done {

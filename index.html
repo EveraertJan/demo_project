@@ -42,12 +42,20 @@
 
     <section class="section compare" aria-labelledby="compare-title" data-compare hidden>
       <h2 class="section__title" id="compare-title" data-text="compareTitle"></h2>
-      <p class="compare__hint" data-text="compareHint"></p>
+      <div class="compare__toolbar">
+        <p class="compare__hint" data-text="compareHint"></p>
+        <button class="button button--secondary sound-toggle" type="button" aria-pressed="true" data-sound-toggle>
+          <span data-text="soundLabel"></span>
+          <span class="sound-toggle__state" aria-hidden="true" data-sound-state></span>
+        </button>
+      </div>
 
       <div class="compare__pairs" data-pairs>
         <article class="dossier" data-dossier="left" aria-labelledby="dossier-left-name">
           <h3 class="dossier__name" id="dossier-left-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__stamp-tool" aria-hidden="true"></div>
+          <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
           <div class="dossier__stamp">
             <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
           </div>
@@ -56,12 +64,15 @@
         <article class="dossier" data-dossier="right" aria-labelledby="dossier-right-name">
           <h3 class="dossier__name" id="dossier-right-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__stamp-tool" aria-hidden="true"></div>
+          <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
           <div class="dossier__stamp">
             <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
           </div>
         </article>
       </div>
 
+      <p class="visually-hidden" role="status" data-compare-status></p>
       <p class="compare__done" role="status" data-compare-done tabindex="-1" hidden></p>
     </section>
   </main>
@@ -82,6 +93,9 @@
   <script src="js/session.js"></script>
   <script src="js/importer.js"></script>
   <script src="js/compare.js"></script>
+  <script src="js/stamp.js"></script>
+  <script src="js/preferences.js"></script>
+  <script src="js/sound.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

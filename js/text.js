@@ -28,11 +28,18 @@
     startButton: 'Start',
 
     compareTitle: 'Welk voorstel is beter?',
-    compareHint: 'Kies één van de twee voorstellen. Er is geen gelijkspel en je kunt niet overslaan.',
-    chooseProposal: 'Kies dit voorstel',
+    compareHint: 'Stempel het betere van de twee voorstellen. Er is geen gelijkspel en je kunt niet overslaan.',
+    chooseProposal: 'Stempel: beter',
     chooseProposalLabel: function (name) {
-      return 'Kies dit voorstel: ' + name;
+      return 'Stempel als beter: ' + name;
     },
+    stampImprint: 'BETER',
+    stampedStatus: function (name) {
+      return name + ' gestempeld als beter. Volgend paar.';
+    },
+    soundLabel: 'Stempelgeluid',
+    soundOn: 'aan',
+    soundOff: 'uit',
     compareDone: function (count) {
       return 'Alle voorstellen zijn gerangschikt in ' + count + ' vergelijkingen. De eindrangschikking volgt in een volgende stap.';
     },
@@ -69,7 +76,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 

@@ -638,6 +638,76 @@
     assertDeepEqual(first, second);
   });
 
+  /* Stamp animation timing */
+
+  test('Stamp sequence gives a usable next pair within 600 ms', function () {
+    var moments = Ranker.stamp.timeline(false);
+
+    assert(moments.readyAt <= 600, 'Ready after ' + moments.readyAt + ' ms');
+    assertEqual(Ranker.stamp.MAX_TOTAL, 600);
+  });
+
+  test('Stamp sequence runs in order: land, leave, swap, ready', function () {
+    var moments = Ranker.stamp.timeline(false);
+
+    assert(moments.landAt > 0, 'The stamp should take time to come down');
+    assert(moments.landAt < moments.leaveAt, 'The stamp must land before the dossiers leave');
+    assert(moments.leaveAt < moments.swapAt, 'The dossiers must leave before the swap');
+    assert(moments.swapAt < moments.readyAt, 'The next pair must slide in after the swap');
+  });
+
+  test('Reduced motion swaps the pair instantly', function () {
+    assertDeepEqual(
+      Ranker.stamp.timeline(true),
+      { landAt: 0, leaveAt: 0, swapAt: 0, readyAt: 0 }
+    );
+  });
+
+  /* Preferences */
+
+  function fakeStorage() {
+    var data = {};
+
+    return {
+      getItem: function (key) {
+        return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null;
+      },
+      setItem: function (key, value) {
+        data[key] = String(value);
+      }
+    };
+  }
+
+  var brokenStorage = {
+    getItem: function () {
+      throw new Error('Storage is blocked');
+    },
+    setItem: function () {
+      throw new Error('Storage is full');
+    }
+  };
+
+  test('Sound is on until the user mutes it', function () {
+    assertEqual(Ranker.preferences.loadSoundMuted(fakeStorage()), false);
+  });
+
+  test('Muting the sound is remembered', function () {
+    var storage = fakeStorage();
+
+    assertEqual(Ranker.preferences.saveSoundMuted(storage, true), true);
+    assertEqual(Ranker.preferences.loadSoundMuted(storage), true);
+
+    Ranker.preferences.saveSoundMuted(storage, false);
+    assertEqual(Ranker.preferences.loadSoundMuted(storage), false);
+  });
+
+  test('Sound preference works without usable storage', function () {
+    assertEqual(Ranker.preferences.loadSoundMuted(null), false);
+    assertEqual(Ranker.preferences.loadSoundMuted(brokenStorage), false);
+    assertEqual(Ranker.preferences.saveSoundMuted(null, true), false);
+    assertEqual(Ranker.preferences.saveSoundMuted(brokenStorage, true), false);
+  });
+
   /* Session */
 
   test('Session starts with proposals, a seed and no answers', function () {

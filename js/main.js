@@ -9,6 +9,8 @@
   var state = null;
   var currentView = null;
   var dragDepth = 0;
+  var busy = false;        // true while a stamp animation runs
+  var soundMuted = false;
 
   function applyText() {
     var text = Ranker.text || {};
@@ -241,9 +243,111 @@
     focusLeftChoose();
   }
 
+  function prefersReducedMotion() {
+    return Boolean(
+      global.matchMedia &&
+      global.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  }
+
+  function safeStorage() {
+    try {
+      return global.localStorage;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function setBusy(value) {
+    var pairs = document.querySelector('[data-pairs]');
+
+    busy = value;
+
+    if (pairs) {
+      pairs.setAttribute('aria-busy', value ? 'true' : 'false');
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-choose]'), function (button) {
+      // aria-disabled instead of disabled, so keyboard focus is not lost.
+      button.setAttribute('aria-disabled', value ? 'true' : 'false');
+    });
+  }
+
+  function announce(message) {
+    var status = document.querySelector('[data-compare-status]');
+
+    if (status) {
+      status.textContent = message;
+    }
+  }
+
+  /**
+   * Run the stamp sequence on the winner's dossier, then show the next
+   * pair. The answer is already in the session; this is only the show.
+   */
+  function playStampSequence(winnerSide, fromKeyboard) {
+    var pairs = document.querySelector('[data-pairs]');
+    var winner = dossierNode(winnerSide);
+    var moments = Ranker.stamp.timeline(prefersReducedMotion());
+
+    function finish() {
+      if (pairs) {
+        pairs.classList.remove('compare__pairs--entering');
+      }
+
+      setBusy(false);
+
+      if (fromKeyboard) {
+        focusLeftChoose();
+      }
+    }
+
+    function swap() {
+      if (winner) {
+        winner.classList.remove('dossier--stamped');
+      }
+
+      if (pairs) {
+        pairs.classList.remove('compare__pairs--leaving');
+      }
+
+      renderCompare();
+
+      if (moments.readyAt === moments.swapAt || !pairs || currentView.done) {
+        finish();
+        return;
+      }
+
+      pairs.classList.add('compare__pairs--entering');
+      global.setTimeout(finish, moments.readyAt - moments.swapAt);
+    }
+
+    if (!soundMuted) {
+      Ranker.sound.play(moments.landAt);
+    }
+
+    if (moments.readyAt === 0) {
+      swap();
+      return;
+    }
+
+    if (winner) {
+      winner.classList.add('dossier--stamped');
+    }
+
+    global.setTimeout(function () {
+      if (pairs) {
+        pairs.classList.add('compare__pairs--leaving');
+      }
+    }, moments.leaveAt);
+
+    global.setTimeout(swap, moments.swapAt);
+  }
+
   function chooseWinner(event) {
-    // A double click must not count twice; only a real click does.
-    if (event.detail > 1 || !currentView || currentView.done) {
+    // A double click must not count twice, and nothing counts while the
+    // stamp animation runs.
+    if (busy || event.detail > 1 || !currentView || currentView.done) {
       return;
     }
 
@@ -254,14 +358,42 @@
       return;
     }
 
-    var winnerId = side === 'left' ? currentView.left.id : currentView.right.id;
+    var winner = side === 'left' ? currentView.left : currentView.right;
 
-    state = Ranker.compare.answer(state, winnerId);
-    renderCompare();
+    setBusy(true);
+    state = Ranker.compare.answer(state, winner.id);
+    announce(Ranker.text.stampedStatus(winner.name));
+    playStampSequence(side, fromKeyboard);
+  }
 
-    if (fromKeyboard) {
-      focusLeftChoose();
+  function renderSoundToggle() {
+    var toggle = document.querySelector('[data-sound-toggle]');
+    var label = document.querySelector('[data-sound-state]');
+
+    if (toggle) {
+      toggle.setAttribute('aria-pressed', soundMuted ? 'false' : 'true');
     }
+
+    if (label) {
+      label.textContent = soundMuted ? Ranker.text.soundOff : Ranker.text.soundOn;
+    }
+  }
+
+  function initSound() {
+    var toggle = document.querySelector('[data-sound-toggle]');
+
+    soundMuted = Ranker.preferences.loadSoundMuted(safeStorage());
+    renderSoundToggle();
+
+    if (!toggle) {
+      return;
+    }
+
+    toggle.addEventListener('click', function () {
+      soundMuted = !soundMuted;
+      Ranker.preferences.saveSoundMuted(safeStorage(), soundMuted);
+      renderSoundToggle();
+    });
   }
 
   function initCompare() {
@@ -373,4 +505,5 @@
   setYear();
   initImport();
   initCompare();
+  initSound();
 })(window);

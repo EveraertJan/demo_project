@@ -56,6 +56,9 @@ flow and the session logic.
 │   ├── session.js          # Proposals, seed and answers (no DOM)
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
 │   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
+│   ├── stamp.js            # Stamp animation timing (no DOM)
+│   ├── preferences.js      # Remembered settings such as mute (no DOM)
+│   ├── sound.js            # Stamp sound, synthesised with Web Audio
 │   └── main.js             # DOM wiring for the app
 ├── tests/
 │   ├── tests.html          # Test runner page
@@ -90,10 +93,17 @@ flow and the session logic.
 
 ## Assets and licences
 
-The app currently uses no image, font or sound files: the typewriter look
-comes from the local system monospace stack, so nothing is loaded from the
-network. Any asset added later must be original or openly licensed, with its
-licence listed in the repository.
+The app uses no image, font or sound files, and nothing is loaded from the
+network. Every visual and sound is original and made in this repository:
+
+| Asset | Made with | Licence |
+|---|---|---|
+| Typewriter look | Local system monospace fonts (`css/style.css`) | No font files shipped |
+| Rubber stamp and "BETER" imprint | Plain CSS shapes and text (`css/style.css`) | Original work for this project, no third-party content |
+| Stamp sound | Synthesised at runtime with the Web Audio API (`js/sound.js`) | Original work for this project, no third-party content |
+
+Any asset added later must be original or openly licensed, and listed in
+this table with its licence.
 
 `examples/proposals.csv` contains fictional data only. Never commit real
 student data.
