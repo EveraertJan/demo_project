@@ -370,7 +370,7 @@ a:hover {
 .dossier {
   /* The mouse is the stamp: click anywhere on a dossier to stamp it.
      Hotspot is the bottom centre of the stamp pad. */
-  --stamp-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'><rect x='12' y='1' width='8' height='14' fill='%235a4a36' stroke='%2314120d' stroke-width='2'/><rect x='3' y='15' width='26' height='10' fill='%233a3126' stroke='%2314120d' stroke-width='2'/><rect x='3' y='25' width='26' height='5' fill='%238a2a1f' stroke='%2314120d' stroke-width='2'/></svg>") 16 30;
+  --stamp-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'><rect x='12' y='1' width='8' height='14' fill='%235a4a36' stroke='%2314120d' stroke-width='2'/><rect x='3' y='15' width='26' height='10' fill='%233a3126' stroke='%2314120d' stroke-width='2'/><rect x='3' y='25' width='26' height='5' fill='%234b5e2a' stroke='%2314120d' stroke-width='2'/></svg>") 16 30;
   --stamp-x: 50%;
   --stamp-y: 45%;
 
@@ -449,26 +449,28 @@ a:hover {
 
 /*
  * The "BETER" mark the stamp leaves behind: straight, pixel-art letters
- * (an original 5x7 pixel font drawn as inline SVG) in a notched double
- * frame. Every size is a multiple of the 6px "ink pixel".
+ * (an original 5x7 pixel font drawn as inline SVG) in green stamp ink,
+ * inside a thin notched double frame.
  */
 .dossier__imprint {
-  --ink-px: 6px;
+  --ink-px: 6px;                          /* letter pixel */
+  --frame-px: 3px;                        /* frame line */
+  --ink: var(--color-stamp-green);
 
   width: calc(var(--ink-px) * 29 + var(--ink-px) * 8);
   height: calc(var(--ink-px) * 7 + var(--ink-px) * 8);
   font-size: 0;            /* the text is drawn by the SVG below */
   color: transparent;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 7' shape-rendering='crispEdges' fill='%238a2a1f'><rect x='0' y='0' width='4' height='1'/><rect x='0' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='0' y='3' width='4' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='0' y='5' width='1' height='1'/><rect x='4' y='5' width='1' height='1'/><rect x='0' y='6' width='4' height='1'/><rect x='6' y='0' width='5' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='6' y='3' width='4' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='6' y='6' width='5' height='1'/><rect x='12' y='0' width='5' height='1'/><rect x='14' y='1' width='1' height='1'/><rect x='14' y='2' width='1' height='1'/><rect x='14' y='3' width='1' height='1'/><rect x='14' y='4' width='1' height='1'/><rect x='14' y='5' width='1' height='1'/><rect x='14' y='6' width='1' height='1'/><rect x='18' y='0' width='5' height='1'/><rect x='18' y='1' width='1' height='1'/><rect x='18' y='2' width='1' height='1'/><rect x='18' y='3' width='4' height='1'/><rect x='18' y='4' width='1' height='1'/><rect x='18' y='5' width='1' height='1'/><rect x='18' y='6' width='5' height='1'/><rect x='24' y='0' width='4' height='1'/><rect x='24' y='1' width='1' height='1'/><rect x='28' y='1' width='1' height='1'/><rect x='24' y='2' width='1' height='1'/><rect x='28' y='2' width='1' height='1'/><rect x='24' y='3' width='4' height='1'/><rect x='24' y='4' width='1' height='1'/><rect x='26' y='4' width='1' height='1'/><rect x='24' y='5' width='1' height='1'/><rect x='27' y='5' width='1' height='1'/><rect x='24' y='6' width='1' height='1'/><rect x='28' y='6' width='1' height='1'/></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 29 7' shape-rendering='crispEdges' fill='%234b5e2a'><rect x='0' y='0' width='4' height='1'/><rect x='0' y='1' width='1' height='1'/><rect x='4' y='1' width='1' height='1'/><rect x='0' y='2' width='1' height='1'/><rect x='4' y='2' width='1' height='1'/><rect x='0' y='3' width='4' height='1'/><rect x='0' y='4' width='1' height='1'/><rect x='4' y='4' width='1' height='1'/><rect x='0' y='5' width='1' height='1'/><rect x='4' y='5' width='1' height='1'/><rect x='0' y='6' width='4' height='1'/><rect x='6' y='0' width='5' height='1'/><rect x='6' y='1' width='1' height='1'/><rect x='6' y='2' width='1' height='1'/><rect x='6' y='3' width='4' height='1'/><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='1' height='1'/><rect x='6' y='6' width='5' height='1'/><rect x='12' y='0' width='5' height='1'/><rect x='14' y='1' width='1' height='1'/><rect x='14' y='2' width='1' height='1'/><rect x='14' y='3' width='1' height='1'/><rect x='14' y='4' width='1' height='1'/><rect x='14' y='5' width='1' height='1'/><rect x='14' y='6' width='1' height='1'/><rect x='18' y='0' width='5' height='1'/><rect x='18' y='1' width='1' height='1'/><rect x='18' y='2' width='1' height='1'/><rect x='18' y='3' width='4' height='1'/><rect x='18' y='4' width='1' height='1'/><rect x='18' y='5' width='1' height='1'/><rect x='18' y='6' width='5' height='1'/><rect x='24' y='0' width='4' height='1'/><rect x='24' y='1' width='1' height='1'/><rect x='28' y='1' width='1' height='1'/><rect x='24' y='2' width='1' height='1'/><rect x='28' y='2' width='1' height='1'/><rect x='24' y='3' width='4' height='1'/><rect x='24' y='4' width='1' height='1'/><rect x='26' y='4' width='1' height='1'/><rect x='24' y='5' width='1' height='1'/><rect x='27' y='5' width='1' height='1'/><rect x='24' y='6' width='1' height='1'/><rect x='28' y='6' width='1' height='1'/></svg>");
   background-repeat: no-repeat;
   background-position: center;
   background-size: calc(var(--ink-px) * 29) calc(var(--ink-px) * 7);
   box-shadow:
     /* outer frame with notched pixel corners */
-    0 calc(var(--ink-px) * -1) 0 0 var(--color-stamp-red),
-    0 var(--ink-px) 0 0 var(--color-stamp-red),
-    calc(var(--ink-px) * -1) 0 0 0 var(--color-stamp-red),
-    var(--ink-px) 0 0 0 var(--color-stamp-red);
+    0 calc(var(--frame-px) * -1) 0 0 var(--ink),
+    0 var(--frame-px) 0 0 var(--ink),
+    calc(var(--frame-px) * -1) 0 0 0 var(--ink),
+    var(--frame-px) 0 0 0 var(--ink);
   mix-blend-mode: multiply;
   image-rendering: pixelated;
   transform: translate(-50%, -50%);
@@ -477,9 +479,9 @@ a:hover {
 /* Inner frame, one ink pixel inside the outer one */
 .dossier__imprint::after {
   position: absolute;
-  inset: var(--ink-px);
+  inset: calc(var(--frame-px) * 2);
   content: "";
-  border: var(--ink-px) solid var(--color-stamp-red);
+  border: var(--frame-px) solid var(--ink);
 }
 
 .dossier--stamped .dossier__stamp-tool {
