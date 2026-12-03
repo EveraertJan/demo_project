@@ -122,6 +122,120 @@
     assertEqual(written, 'A;"one; two"\r\n');
   });
 
+  /* Importer */
+
+  test('Importer maps headers case-insensitively and accepts aliases', function () {
+    var result = Ranker.importer.importText('Naam;Beschrijving;STATUS\r\nA;B;1\r\nC;D;2');
+
+    assert(result.ok);
+    assertEqual(result.data.delimiter, ';');
+    assertDeepEqual(result.data.columns.map(function (column) {
+      return column.key;
+    }), ['name', 'description', 'ranking']);
+    assertEqual(result.data.proposals.length, 2);
+    assertEqual(result.data.proposals[0].name, 'A');
+    assertEqual(result.data.proposals[0].cells[2], '1');
+  });
+
+  test('Importer keeps extra columns and their values', function () {
+    var result = Ranker.importer.importText(
+      'name,description,class,email\nA,B,4A,a@example.com'
+    );
+
+    assert(result.ok);
+    assertEqual(result.data.columns[2].header, 'class');
+    assertDeepEqual(
+      result.data.proposals[0].cells,
+      ['A', 'B', '4A', 'a@example.com']
+    );
+  });
+
+  test('Importer ignores existing ranking values', function () {
+    var result = Ranker.importer.importText('name,description,ranking\nA,B,99');
+
+    assert(result.ok);
+    assertEqual(result.data.proposals[0].ranking, undefined);
+    assertDeepEqual(result.data.proposals[0].cells, ['A', 'B', '99']);
+  });
+
+  test('Importer ignores empty rows and gives every row a unique ID', function () {
+    var result = Ranker.importer.importText('name,description\n\nA,B\n  ,  \nA,C');
+
+    assert(result.ok);
+    assertEqual(result.data.proposals.length, 2);
+    assert(
+      result.data.proposals[0].id !== result.data.proposals[1].id,
+      'Expected two different internal IDs for two students with the same name'
+    );
+  });
+
+  test('Importer reports a missing required column', function () {
+    var result = Ranker.importer.importText('name,class\nA,4A');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'missingColumns');
+    assertDeepEqual(result.error.columns, ['description']);
+  });
+
+  test('Importer reports the row of an empty name', function () {
+    var result = Ranker.importer.importText('name,description\nA,B\n,C');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'emptyField');
+    assertEqual(result.error.row, 3);
+    assertEqual(result.error.field, 'name');
+  });
+
+  test('Importer reports the row of an empty description', function () {
+    var result = Ranker.importer.importText('name,description\nA,B\nC, ');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'emptyField');
+    assertEqual(result.error.row, 3);
+    assertEqual(result.error.field, 'description');
+  });
+
+  test('Importer rejects a file with fewer than two proposals', function () {
+    var result = Ranker.importer.importText('name,description\nA,B');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'tooFewProposals');
+    assertEqual(result.error.count, 1);
+  });
+
+  test('Importer rejects a row with more values than columns', function () {
+    var result = Ranker.importer.importText('name,description\nA,B,extra');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'tooManyColumns');
+    assertEqual(result.error.row, 2);
+  });
+
+  test('Importer rejects an empty file', function () {
+    var result = Ranker.importer.importText('   \n\t ');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'emptyFile');
+  });
+
+  test('Importer handles a BOM, accents and quoted line breaks', function () {
+    var result = Ranker.importer.importText(
+      '\uFEFFnaam,beschrijving\nAmélie,"Eerste regel\nTweede regel"\nNoor,Kort'
+    );
+
+    assert(result.ok);
+    assertEqual(result.data.proposals[0].name, 'Amélie');
+    assertEqual(result.data.proposals[0].description, 'Eerste regel\nTweede regel');
+  });
+
+  test('Importer rejects malformed CSV without importing part of it', function () {
+    var result = Ranker.importer.importText('name,description\nA,"never closed');
+
+    assertEqual(result.ok, false);
+    assertEqual(result.error.code, 'parseError');
+    assertEqual(result.data, undefined);
+  });
+
   /* Ranking */
 
   test('Seeded random generator is reproducible', function () {
@@ -158,6 +272,18 @@
 
     assertDeepEqual(items, ['a', 'b', 'c', 'd', 'e']);
     assertDeepEqual(shuffled.slice().sort(), ['a', 'b', 'c', 'd', 'e']);
+  });
+
+  test('Comparison limit matches the merge-insertion table', function () {
+    assertEqual(Ranker.ranking.comparisonLimit(10), 22);
+    assertEqual(Ranker.ranking.comparisonLimit(20), 62);
+    assertEqual(Ranker.ranking.comparisonLimit(30), 111);
+    assertEqual(Ranker.ranking.comparisonLimit(50), 219);
+    assertEqual(Ranker.ranking.comparisonLimit(100), 534);
+  });
+
+  test('Comparison limit of two proposals is one', function () {
+    assertEqual(Ranker.ranking.comparisonLimit(2), 1);
   });
 
   /* Session */
