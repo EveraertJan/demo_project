@@ -185,23 +185,77 @@
     }
   }
 
-  function showCompareDone() {
-    var pairs = document.querySelector('[data-pairs]');
-    var done = document.querySelector('[data-compare-done]');
+  /**
+   * One row of the final ranking. Imported text is set with textContent.
+   */
+  function rankingRow(row) {
+    var item = document.createElement('li');
+    var rank = document.createElement('span');
+    var body = document.createElement('div');
+    var name = document.createElement('h3');
+    var details = document.createElement('details');
+    var summary = document.createElement('summary');
+    var description = document.createElement('p');
 
-    if (pairs) {
-      pairs.hidden = true;
-    }
+    item.className = 'ranking__item';
+    rank.className = 'ranking__rank';
+    body.className = 'ranking__body';
+    name.className = 'ranking__name';
+    details.className = 'ranking__details';
+    description.className = 'ranking__description';
 
-    if (!done) {
+    rank.textContent = String(row.rank);
+    rank.setAttribute('aria-label', Ranker.text.rankLabel(row.rank));
+    name.textContent = row.proposal.name;
+    summary.textContent = Ranker.text.showDescription;
+    description.textContent = row.proposal.description;
+
+    details.appendChild(summary);
+    details.appendChild(description);
+    body.appendChild(name);
+    body.appendChild(details);
+    item.appendChild(rank);
+    item.appendChild(body);
+
+    return item;
+  }
+
+  /**
+   * Replace the compare sheet with the final ranking.
+   */
+  function showResult() {
+    var compareSection = document.querySelector('[data-compare]');
+    var resultSection = document.querySelector('[data-result]');
+    var title = document.querySelector('[data-result-title]');
+    var summary = document.querySelector('[data-result-summary]');
+    var list = document.querySelector('[data-ranking]');
+
+    if (!resultSection || !list) {
       return;
     }
 
-    done.textContent = Ranker.text.compareDone(
-      Ranker.session.comparisonCount(state)
-    );
-    done.hidden = false;
-    done.focus();
+    var result = Ranker.result.build(state);
+
+    if (summary) {
+      summary.textContent = Ranker.text.resultSummary(result.rows.length, result.comparisons);
+    }
+
+    list.textContent = '';
+    result.rows.forEach(function (row) {
+      list.appendChild(rankingRow(row));
+    });
+
+    if (compareSection) {
+      compareSection.hidden = true;
+    }
+
+    resultSection.hidden = false;
+
+    // Move focus to the heading, so keyboard and screen reader users land
+    // on the result.
+    if (title) {
+      title.focus();
+    }
   }
 
   function renderCompare() {
@@ -212,7 +266,7 @@
     currentView = Ranker.compare.current(state);
 
     if (currentView.done) {
-      showCompareDone();
+      showResult();
       return;
     }
 
