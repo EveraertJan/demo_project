@@ -154,6 +154,15 @@
     return document.querySelector('[data-dossier="' + side + '"]');
   }
 
+  function focusLeftChoose() {
+    var dossier = dossierNode('left');
+    var button = dossier && dossier.querySelector('[data-choose]');
+
+    if (button) {
+      button.focus();
+    }
+  }
+
   function fillDossier(side, proposal) {
     var dossier = dossierNode(side);
 
@@ -183,7 +192,7 @@
     }
   }
 
-  function showCompareDone(count) {
+  function showCompareDone() {
     var pairs = document.querySelector('[data-pairs]');
     var done = document.querySelector('[data-compare-done]');
 
@@ -195,7 +204,9 @@
       return;
     }
 
-    done.textContent = Ranker.text.compareDone(count);
+    done.textContent = Ranker.text.compareDone(
+      Ranker.session.comparisonCount(state)
+    );
     done.hidden = false;
     done.focus();
   }
@@ -208,7 +219,7 @@
     currentView = Ranker.compare.current(state);
 
     if (currentView.done) {
-      showCompareDone(currentView.ranking.length);
+      showCompareDone();
       return;
     }
 
@@ -227,6 +238,7 @@
     importSection.hidden = true;
     compareSection.hidden = false;
     renderCompare();
+    focusLeftChoose();
   }
 
   function chooseWinner(event) {
@@ -248,12 +260,7 @@
     renderCompare();
 
     if (fromKeyboard) {
-      var leftChoose = dossierNode('left');
-      var button = leftChoose && leftChoose.querySelector('[data-choose]');
-
-      if (button) {
-        button.focus();
-      }
+      focusLeftChoose();
     }
   }
 
