@@ -49,7 +49,14 @@
     <section class="section compare" aria-labelledby="compare-title" data-compare hidden>
       <h2 class="section__title" id="compare-title" data-text="compareTitle"></h2>
       <div class="compare__toolbar">
-        <p class="compare__hint" data-text="compareHint"></p>
+        <div class="compare__help">
+          <p class="compare__hint" data-text="compareHint"></p>
+          <p class="shortcuts">
+            <span data-text="shortcutsLabel"></span>
+            <kbd class="key">←</kbd> <span data-text="shortcutLeft"></span>
+            <kbd class="key">→</kbd> <span data-text="shortcutRight"></span>
+          </p>
+        </div>
         <button class="button button--secondary sound-toggle" type="button" aria-pressed="true" data-sound-toggle>
           <span data-text="soundLabel"></span>
           <span class="sound-toggle__state" aria-hidden="true" data-sound-state></span>
@@ -57,21 +64,23 @@
       </div>
 
       <div class="compare__pairs" data-pairs>
-        <article class="dossier" data-dossier="left" tabindex="0" aria-labelledby="dossier-left-name" aria-describedby="stamp-help">
+        <article class="dossier" data-dossier="left" tabindex="0" aria-keyshortcuts="ArrowLeft" aria-labelledby="dossier-left-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-left-name" data-dossier-name></h3>
-          <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__body" tabindex="0" role="region" aria-labelledby="dossier-left-name" data-dossier-description></div>
           <div class="dossier__stamp-field" aria-hidden="true" data-stamp-field>
             <span data-text="stampField"></span>
+            <kbd class="key">←</kbd>
           </div>
           <div class="dossier__stamp-tool" aria-hidden="true"></div>
           <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
         </article>
 
-        <article class="dossier" data-dossier="right" tabindex="0" aria-labelledby="dossier-right-name" aria-describedby="stamp-help">
+        <article class="dossier" data-dossier="right" tabindex="0" aria-keyshortcuts="ArrowRight" aria-labelledby="dossier-right-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-right-name" data-dossier-name></h3>
-          <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__body" tabindex="0" role="region" aria-labelledby="dossier-right-name" data-dossier-description></div>
           <div class="dossier__stamp-field" aria-hidden="true" data-stamp-field>
             <span data-text="stampField"></span>
+            <kbd class="key">→</kbd>
           </div>
           <div class="dossier__stamp-tool" aria-hidden="true"></div>
           <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
@@ -119,6 +128,7 @@
   <script src="js/result.js"></script>
   <script src="js/exporter.js"></script>
   <script src="js/progress.js"></script>
+  <script src="js/keys.js"></script>
   <script src="js/stamp.js"></script>
   <script src="js/preferences.js"></script>
   <script src="js/sound.js"></script>

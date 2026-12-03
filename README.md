@@ -33,8 +33,13 @@ The mouse is a rubber stamp. Click anywhere on the better dossier to stamp
 it at that spot: the stamp comes down, leaves a straight pixel **BETER**
 imprint, and the next pair slides in (560 ms in total; instant with reduced
 motion). Each dossier has a dashed **Stempelvak** at the bottom as a natural
-place to stamp, but a click anywhere counts. With the keyboard, Tab to a
-dossier and press Enter or Space: the same stamp lands in its Stempelvak.
+place to stamp, but a click anywhere counts.
+
+With the keyboard, press **←** to stamp the left proposal and **→** for the
+right one; the shortcuts are shown above the dossiers. Holding a key down
+counts as one choice. You can also Tab to a dossier and press Enter or
+Space. Every keyboard stamp plays the same animation and lands in the
+Stempelvak. Tab also reaches each description, so ↑ and ↓ scroll it.
 **Stempelgeluid** turns the synthesised stamp sound on or off; the choice is
 remembered.
 
@@ -87,7 +92,8 @@ Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
 flow, the final ranking, the CSV export (including importing an export
-again), saving and loading progress, and the session logic.
+again), saving and loading progress, the keyboard shortcuts, and the
+session logic.
 
 ## Structure
 
@@ -107,6 +113,7 @@ again), saving and loading progress, and the session logic.
 │   ├── result.js           # Final ranking rows and comparison count (no DOM)
 │   ├── exporter.js         # Ranking to CSV text with ranking and points (no DOM)
 │   ├── progress.js         # Save, load and clear progress in storage (no DOM)
+│   ├── keys.js             # Arrow-key shortcuts and hold tracking (no DOM)
 │   ├── stamp.js            # Stamp animation timing (no DOM)
 │   ├── preferences.js      # Remembered settings such as mute (no DOM)
 │   ├── sound.js            # Stamp sound, synthesised with Web Audio

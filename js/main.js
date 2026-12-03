@@ -554,6 +554,60 @@
     }
   }
 
+  /* Keyboard shortcuts */
+
+  /**
+   * True when the key belongs to a text field or similar control, which
+   * needs the arrow keys itself.
+   */
+  function isTypingTarget(target) {
+    if (!target || !target.tagName) {
+      return false;
+    }
+
+    var tag = target.tagName.toLowerCase();
+
+    return tag === 'input' || tag === 'textarea' || tag === 'select' ||
+      Boolean(target.isContentEditable);
+  }
+
+  /**
+   * Left and right arrow stamp the left and right proposal, with the same
+   * animation as a click. Holding a key down counts once.
+   */
+  function initKeyboard() {
+    var tracker = Ranker.keys.createPressTracker();
+    var compareSection = document.querySelector('[data-compare]');
+
+    global.addEventListener('keydown', function (event) {
+      var side = Ranker.keys.sideForKey(event);
+
+      if (!side || !compareSection || compareSection.hidden || isTypingTarget(event.target)) {
+        return;
+      }
+
+      // The arrows belong to the stamp here; do not scroll sideways.
+      event.preventDefault();
+
+      if (event.repeat || !tracker.press(event.key)) {
+        return;
+      }
+
+      var dossier = dossierNode(side);
+
+      stamp(side, dossier ? stampFieldCentre(dossier) : null);
+    });
+
+    global.addEventListener('keyup', function (event) {
+      tracker.release(event.key);
+    });
+
+    // A key released while the window had no focus never sends keyup.
+    global.addEventListener('blur', function () {
+      tracker.reset();
+    });
+  }
+
   /* Saved progress */
 
   function showStorageWarning(message) {
@@ -879,4 +933,5 @@
   initSound();
   initExport();
   initProgress();
+  initKeyboard();
 })(window);
