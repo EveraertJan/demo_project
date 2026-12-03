@@ -34,10 +34,16 @@
     shortcutRight: 'rechter voorstel',
     shortcutUndo: 'ongedaan maken',
     undoButton: 'Ongedaan maken',
+    meterText: function (done, remaining, complete) {
+      if (complete) {
+        return done + ' gedaan, klaar';
+      }
+
+      return done + ' gedaan, nog maximaal ' + remaining;
+    },
     undoneStatus: 'Laatste stempel ongedaan gemaakt.',
     nothingToUndo: 'Er is nog niets om ongedaan te maken.',
     stampImprint: 'BETER',
-    stampField: 'Stempelvak',
     stampedStatus: function (name) {
       return name + ' gestempeld als beter. Volgend paar.';
     },
@@ -111,7 +117,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, toets-, resultaat-, export-, opslag- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, toets-, voortgangs-, resultaat-, export-, opslag- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 

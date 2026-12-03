@@ -715,6 +715,96 @@
     assertEqual(Ranker.keys.isUndo({ key: 'y', ctrlKey: true }), false);
   });
 
+  /* Progress meter */
+
+  test('Progress starts at 0 done with the full worst case remaining', function () {
+    var session = Ranker.session.create(proposalList(30), 'meter-start');
+
+    assertDeepEqual(Ranker.meter.measure(session), {
+      done: 0,
+      remaining: 111,
+      percent: 0,
+      segments: 0,
+      complete: false
+    });
+    assertEqual(Ranker.text.meterText(34, 77, false), '34 gedaan, nog maximaal 77');
+  });
+
+  test('Maximum remaining never increases while answering', function () {
+    [5, 12, 30].forEach(function (n) {
+      var session = Ranker.session.create(proposalList(n), 'meter-down-' + n);
+      var previous = Ranker.meter.measure(session);
+
+      while (!previous.complete) {
+        var view = Ranker.compare.current(session);
+
+        session = Ranker.compare.answer(session, view.left.id);
+
+        var now = Ranker.meter.measure(session);
+
+        assertEqual(now.done, previous.done + 1);
+        assertEqual(now.segments, Math.floor(now.segments), 'Whole segments only');
+        assert(now.segments >= previous.segments, 'Segments went down for n = ' + n);
+        assert(now.remaining <= previous.remaining, 'Remaining went up for n = ' + n);
+        assert(now.percent >= previous.percent, 'Percent went down for n = ' + n);
+        previous = now;
+      }
+    });
+  });
+
+  test('Progress bar is 100% exactly when the ranking is complete', function () {
+    [2, 3, 8, 21].forEach(function (n) {
+      var proposals = proposalList(n);
+      var ids = proposals.map(function (proposal) {
+        return proposal.id;
+      });
+      var session = Ranker.session.create(proposals, 'meter-full-' + n);
+      // An already sorted hidden order often finishes before the worst case.
+      var position = {};
+
+      ids.forEach(function (id, index) {
+        position[id] = index;
+      });
+
+      var view = Ranker.compare.current(session);
+
+      while (!view.done) {
+        var progress = Ranker.meter.measure(session);
+
+        assert(progress.percent < 100, 'Below 100% before the end for n = ' + n);
+        assert(progress.segments < Ranker.meter.SEGMENTS, 'Not every segment lit before the end');
+        assert(progress.remaining >= 1, 'At least one comparison left for n = ' + n);
+
+        session = Ranker.compare.answer(
+          session,
+          position[view.left.id] < position[view.right.id] ? view.left.id : view.right.id
+        );
+        view = Ranker.compare.current(session);
+      }
+
+      var final = Ranker.meter.measure(session);
+
+      assertEqual(final.segments, Ranker.meter.SEGMENTS, 'All segments lit at the end');
+      assertEqual(final.percent, 100);
+      assertEqual(final.remaining, 0);
+      assertEqual(final.complete, true);
+      assert(final.done <= Ranker.ranking.comparisonLimit(n), 'Within the worst case');
+    });
+  });
+
+  test('Maximum remaining goes up again only after undo', function () {
+    var session = Ranker.session.create(proposalList(10), 'meter-undo');
+
+    session = Ranker.compare.answer(session, Ranker.compare.current(session).left.id);
+    session = Ranker.compare.answer(session, Ranker.compare.current(session).left.id);
+
+    var before = Ranker.meter.measure(session);
+    var after = Ranker.meter.measure(Ranker.compare.undo(session));
+
+    assertEqual(after.done, before.done - 1);
+    assertEqual(after.remaining, before.remaining + 1);
+  });
+
   /* Final ranking */
 
   /**
