@@ -725,6 +725,166 @@
     });
   });
 
+  /* CSV export */
+
+  /**
+   * Import CSV text, then rank it so the names come out in `bestFirstNames`.
+   */
+  function rankImported(csvText, fileName, bestFirstNames) {
+    var imported = Ranker.importer.importText(csvText);
+
+    assert(imported.ok, 'Expected the test CSV to import');
+
+    var session = Ranker.session.create(imported.data.proposals, 'export-seed', {
+      columns: imported.data.columns,
+      delimiter: imported.data.delimiter,
+      fileName: fileName
+    });
+    var view = Ranker.compare.current(session);
+
+    while (!view.done) {
+      var left = bestFirstNames.indexOf(view.left.name);
+      var right = bestFirstNames.indexOf(view.right.name);
+
+      session = Ranker.compare.answer(session, left < right ? view.left.id : view.right.id);
+      view = Ranker.compare.current(session);
+    }
+
+    return session;
+  }
+
+  function parseExport(exported) {
+    assertEqual(exported.text.charAt(0), '\uFEFF', 'Expected a UTF-8 BOM');
+    return Ranker.csv.parse(exported.text.slice(1));
+  }
+
+  test('Export keeps every original column and adds ranking and points, best first', function () {
+    var session = rankImported(
+      'name,description,class\nAnn,Robots,4A\nBob,Bees,4B\nCas,Clay,4C',
+      'klas.csv',
+      ['Cas', 'Ann', 'Bob']
+    );
+    var parsed = parseExport(Ranker.exporter.exportCsv(session));
+
+    assertDeepEqual(parsed.rows, [
+      ['name', 'description', 'class', 'ranking', 'points'],
+      ['Cas', 'Clay', '4C', '1', '2'],
+      ['Ann', 'Robots', '4A', '2', '1'],
+      ['Bob', 'Bees', '4B', '3', '0']
+    ]);
+  });
+
+  test('Export renames a status column to ranking and keeps the semicolon', function () {
+    var session = rankImported(
+      'naam;beschrijving;status\nAnn;Robots;\nBob;Bees;',
+      'klas.csv',
+      ['Bob', 'Ann']
+    );
+    var exported = Ranker.exporter.exportCsv(session);
+    var parsed = parseExport(exported);
+
+    assertEqual(parsed.delimiter, ';');
+    assertDeepEqual(parsed.rows, [
+      ['naam', 'beschrijving', 'ranking', 'points'],
+      ['Bob', 'Bees', '1', '1'],
+      ['Ann', 'Robots', '2', '0']
+    ]);
+  });
+
+  test('Export overwrites existing ranking and points instead of adding new ones', function () {
+    var session = rankImported(
+      'name,Ranking,description,Points\nAnn,9,Robots,99\nBob,8,Bees,98',
+      'klas.csv',
+      ['Ann', 'Bob']
+    );
+    var parsed = parseExport(Ranker.exporter.exportCsv(session));
+
+    assertDeepEqual(parsed.rows, [
+      ['name', 'ranking', 'description', 'Points'],
+      ['Ann', '1', 'Robots', '1'],
+      ['Bob', '2', 'Bees', '0']
+    ]);
+  });
+
+  test('Export uses a comma for comma input and starts with a BOM', function () {
+    var session = rankImported('name,description\nAnn,Robots\nBob,Bees', 'a.csv', ['Ann', 'Bob']);
+    var exported = Ranker.exporter.exportCsv(session);
+
+    assertEqual(exported.text.indexOf('\uFEFFname,description,ranking,points\r\n'), 0);
+  });
+
+  test('Export escapes values that a spreadsheet would run as a formula', function () {
+    var session = rankImported(
+      'name,description,note\n=SUM(A1),+1 idea,-minus\n@cmd,Plain,ok',
+      'a.csv',
+      ['=SUM(A1)', '@cmd']
+    );
+    var parsed = parseExport(Ranker.exporter.exportCsv(session));
+
+    assertDeepEqual(parsed.rows[1].slice(0, 3), ["'=SUM(A1)", "'+1 idea", "'-minus"]);
+    assertDeepEqual(parsed.rows[2].slice(0, 3), ["'@cmd", 'Plain', 'ok']);
+    assertEqual(Ranker.exporter.escapeFormula('Gewoon'), 'Gewoon');
+  });
+
+  test('Export file name is the original name plus -ranking.csv', function () {
+    assertEqual(Ranker.exporter.fileName('klas 4A.csv'), 'klas 4A-ranking.csv');
+    assertEqual(Ranker.exporter.fileName('data.CSV'), 'data-ranking.csv');
+    assertEqual(Ranker.exporter.fileName('lijst'), 'lijst-ranking.csv');
+    assertEqual(Ranker.exporter.fileName(''), 'voorstellen-ranking.csv');
+
+    var session = rankImported('name,description\nAnn,Robots\nBob,Bees', 'klas 4A.csv', ['Ann', 'Bob']);
+
+    assertEqual(Ranker.exporter.exportCsv(session).fileName, 'klas 4A-ranking.csv');
+  });
+
+  test('Export is refused while the ranking is not complete', function () {
+    var imported = Ranker.importer.importText('name,description\nAnn,Robots\nBob,Bees');
+    var session = Ranker.session.create(imported.data.proposals, 'early', {
+      columns: imported.data.columns,
+      delimiter: imported.data.delimiter,
+      fileName: 'a.csv'
+    });
+
+    assertThrows(function () {
+      Ranker.exporter.exportCsv(session);
+    });
+  });
+
+  test('An exported file imports again without errors', function () {
+    var names = ['Ann', 'Bob', 'Cas', 'Dirk', 'Eva'];
+    var session = rankImported(
+      'naam;beschrijving;klas;status\n' +
+        'Ann;"Robots; with a semicolon";4A;\n' +
+        'Bob;"Line one\nline two";4B;\n' +
+        'Cas;"Says ""hi""";4C;\n' +
+        'Dirk;Élève café;4D;\n' +
+        'Eva;=1+1;4E;',
+      'klas.csv',
+      ['Eva', 'Cas', 'Ann', 'Dirk', 'Bob']
+    );
+    var reimported = Ranker.importer.importText(Ranker.exporter.exportCsv(session).text);
+
+    assert(reimported.ok, 'Expected the export to import again');
+    assertEqual(reimported.data.proposals.length, names.length);
+    assertDeepEqual(
+      reimported.data.proposals.map(function (proposal) {
+        return proposal.name;
+      }),
+      ['Eva', 'Cas', 'Ann', 'Dirk', 'Bob']
+    );
+    assertEqual(reimported.data.proposals[4].description, 'Line one\nline two');
+    assertEqual(reimported.data.proposals[2].description, 'Robots; with a semicolon');
+  });
+
+  test('Session keeps its import source through answers and undo', function () {
+    var source = { columns: [], delimiter: ';', fileName: 'a.csv' };
+    var session = Ranker.session.create([{ id: 'a' }, { id: 'b' }], 'seed', source);
+    var answered = Ranker.session.addAnswer(session, { leftId: 'a', rightId: 'b', winnerId: 'a' });
+
+    assertEqual(answered.source, source);
+    assertEqual(Ranker.session.undoAnswer(answered).source, source);
+  });
+
   /* Stamp animation timing */
 
   test('Stamp sequence gives a usable next pair within 600 ms', function () {

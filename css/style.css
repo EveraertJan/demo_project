@@ -583,7 +583,19 @@ a:hover {
 }
 
 .result__hint {
+  margin-bottom: var(--space-md);
+  color: var(--color-ink-muted);
+}
+
+.result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
   margin-bottom: var(--space-lg);
+}
+
+.result__export-status {
   color: var(--color-ink-muted);
 }
 
