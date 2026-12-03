@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main" data-text="skipLink"></a>
+
   <header class="site-header">
     <div class="container">
       <h1 class="site-header__title" data-text="title"></h1>
@@ -16,11 +18,27 @@
     </div>
   </header>
 
-  <main class="container">
-    <section class="section intro" aria-labelledby="intro-title">
-      <h2 class="section__title" id="intro-title" data-text="introTitle"></h2>
-      <p class="intro__body" data-text="introBody"></p>
-      <p class="intro__next" data-text="nextStep"></p>
+  <main class="container" id="main" tabindex="-1">
+    <section class="section import" aria-labelledby="import-title" data-import>
+      <h2 class="section__title" id="import-title" data-text="importTitle"></h2>
+      <p class="import__intro" data-text="importBody"></p>
+
+      <div class="import__actions">
+        <button class="button" type="button" data-choose-file data-text="chooseFile"></button>
+        <input type="file" id="csv-file" accept=".csv,text/csv" data-file-input hidden>
+        <p class="import__hint" data-text="dropHint"></p>
+      </div>
+
+      <p class="import__dragging" data-dragging hidden data-text="dragging"></p>
+      <p class="import__error" role="alert" data-import-error hidden></p>
+
+      <div class="import__summary" data-import-summary hidden>
+        <h3 class="import__summary-title" data-summary-title tabindex="-1" data-text="summaryTitle"></h3>
+        <p data-summary-count></p>
+        <p data-summary-limit></p>
+        <button class="button import__start" type="button" data-start data-text="startButton"></button>
+        <p class="import__note" data-start-note hidden data-text="startNote"></p>
+      </div>
     </section>
   </main>
 
@@ -38,6 +56,7 @@
   <script src="js/csv.js"></script>
   <script src="js/ranking.js"></script>
   <script src="js/session.js"></script>
+  <script src="js/importer.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

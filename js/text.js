@@ -8,18 +8,59 @@
   var Ranker = global.Ranker = global.Ranker || {};
 
   Ranker.text = {
+    skipLink: 'Naar de inhoud',
     title: 'VoorstelRanker',
     tagline: 'Projectvoorstellen van sterk naar zwak rangschikken.',
 
-    introTitle: 'Het skelet staat',
-    introBody: 'De app draait rechtstreeks vanaf je schijf. Geen server, geen buildstap en geen netwerkverbinding nodig.',
-    nextStep: 'De volgende stap is een CSV-bestand met voorstellen importeren.',
+    importTitle: 'Voorstellen importeren',
+    importBody: 'Kies een CSV-bestand of sleep het ergens in dit venster. Nodig zijn de kolommen naam en beschrijving; name en description mogen ook. Een ranking- of statuskolom mag leeg blijven.',
+    chooseFile: 'Kies een CSV-bestand',
+    dropHint: 'Of sleep het bestand hierheen.',
+    dragging: 'Laat het bestand los om te importeren.',
+
+    summaryTitle: 'Klaar om te beginnen',
+    summaryCount: function (count) {
+      return count + ' voorstellen geïmporteerd.';
+    },
+    summaryLimit: function (count) {
+      return 'Maximaal ' + count + (count === 1 ? ' vergelijking.' : ' vergelijkingen.');
+    },
+    startButton: 'Start',
+    startNote: 'De vergelijkingsweergave volgt in de volgende stap.',
+
+    errorEmptyFile: 'Het bestand is leeg.',
+    errorMissingColumns: function (columns) {
+      var labels = columns.map(function (column) {
+        return column === 'name' ? 'naam' : 'beschrijving';
+      });
+      var list = labels.length === 1
+        ? labels[0]
+        : labels.slice(0, -1).join(', ') + ' en ' + labels[labels.length - 1];
+
+      return 'Het bestand mist ' +
+        (labels.length === 1 ? 'de kolom ' : 'de kolommen ') +
+        list + '.';
+    },
+    errorEmptyField: function (row, field) {
+      return 'Rij ' + row + ': de ' +
+        (field === 'name' ? 'naam' : 'beschrijving') +
+        ' is leeg.';
+    },
+    errorTooFewProposals: function (count) {
+      return 'Er zijn minstens 2 voorstellen nodig; dit bestand bevat er ' + count + '.';
+    },
+    errorTooManyColumns: function (row) {
+      return 'Rij ' + row + ' heeft meer waarden dan er kolommen zijn.';
+    },
+    errorParse: 'Het bestand kon niet worden gelezen als CSV.',
+    errorUnreadable: 'Het bestand kon niet worden geopend.',
+    errorUnknown: 'Het bestand kon niet worden geïmporteerd.',
 
     privacy: 'Alle gegevens blijven in je browser.',
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV- en rangschikkingslogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 

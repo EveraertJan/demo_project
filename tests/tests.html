@@ -9,13 +9,15 @@
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main" data-text="skipLink"></a>
+
   <header class="site-header">
     <div class="container">
       <h1 class="site-header__title" id="tests-title" data-text="testsTitle"></h1>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="main" tabindex="-1">
     <section class="section" aria-labelledby="tests-title">
       <p class="test-intro" data-text="testsIntro"></p>
       <p class="test-summary" data-test-summary aria-live="polite"></p>
@@ -27,6 +29,7 @@
   <script src="../js/csv.js"></script>
   <script src="../js/ranking.js"></script>
   <script src="../js/session.js"></script>
+  <script src="../js/importer.js"></script>
   <script src="tests.js"></script>
 </body>
 </html>
