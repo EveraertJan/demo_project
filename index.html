@@ -14,9 +14,20 @@
   <main class="container" id="main" tabindex="-1">
     <h1 class="visually-hidden" data-text="title"></h1>
 
+    <p class="storage-warning" role="alert" data-storage-warning hidden></p>
+
     <section class="section import" aria-labelledby="import-title" data-import>
       <h2 class="section__title" id="import-title" data-text="importTitle"></h2>
       <p class="import__intro" data-text="importBody"></p>
+
+      <div class="resume" data-resume hidden>
+        <h3 class="resume__title" tabindex="-1" data-resume-title data-text="resumeTitle"></h3>
+        <p data-resume-summary></p>
+        <div class="resume__actions">
+          <button class="button" type="button" data-resume-continue data-text="resumeContinue"></button>
+          <button class="button button--secondary" type="button" data-resume-restart data-text="resumeRestart"></button>
+        </div>
+      </div>
 
       <div class="import__actions">
         <button class="button" type="button" data-choose-file data-text="chooseFile"></button>
@@ -88,6 +99,10 @@
   <footer class="site-footer">
     <div class="container">
       <p data-text="privacy"></p>
+      <div class="site-footer__data">
+        <button class="button button--secondary" type="button" data-clear-data data-text="clearData"></button>
+        <p role="status" data-clear-status></p>
+      </div>
       <p class="site-footer__meta">
         <span data-text="footerNote"></span>
         <span data-year></span>
@@ -103,6 +118,7 @@
   <script src="js/compare.js"></script>
   <script src="js/result.js"></script>
   <script src="js/exporter.js"></script>
+  <script src="js/progress.js"></script>
   <script src="js/stamp.js"></script>
   <script src="js/preferences.js"></script>
   <script src="js/sound.js"></script>

@@ -921,6 +921,9 @@
       },
       setItem: function (key, value) {
         data[key] = String(value);
+      },
+      removeItem: function (key) {
+        delete data[key];
       }
     };
   }
@@ -931,6 +934,9 @@
     },
     setItem: function () {
       throw new Error('Storage is full');
+    },
+    removeItem: function () {
+      throw new Error('Storage is blocked');
     }
   };
 
@@ -953,6 +959,140 @@
     assertEqual(Ranker.preferences.loadSoundMuted(brokenStorage), false);
     assertEqual(Ranker.preferences.saveSoundMuted(null, true), false);
     assertEqual(Ranker.preferences.saveSoundMuted(brokenStorage, true), false);
+  });
+
+  /* Saved progress */
+
+  function startedSession(count, answersToGive) {
+    var imported = Ranker.importer.importText(
+      'naam;beschrijving\n' + proposalList(count).map(function (proposal) {
+        return proposal.name + ';' + proposal.description;
+      }).join('\n')
+    );
+    var session = Ranker.session.create(imported.data.proposals, 'progress-seed', {
+      columns: imported.data.columns,
+      delimiter: imported.data.delimiter,
+      fileName: 'klas.csv'
+    });
+
+    for (var i = 0; i < answersToGive; i += 1) {
+      var view = Ranker.compare.current(session);
+
+      session = Ranker.compare.answer(session, view.left.id);
+    }
+
+    return session;
+  }
+
+  test('Saved progress loads back to the same session and next pair', function () {
+    var storage = fakeStorage();
+    var session = startedSession(8, 5);
+
+    assertEqual(Ranker.progress.save(storage, session), true);
+
+    var loaded = Ranker.progress.load(storage);
+
+    assertEqual(loaded.status, 'ok');
+    assertEqual(loaded.session.seed, session.seed);
+    assertDeepEqual(loaded.session.proposals, session.proposals);
+    assertDeepEqual(loaded.session.answers, session.answers);
+    assertDeepEqual(loaded.session.source, session.source);
+
+    var before = Ranker.compare.current(session);
+    var after = Ranker.compare.current(loaded.session);
+
+    assertEqual(after.left.id, before.left.id);
+    assertEqual(after.right.id, before.right.id);
+  });
+
+  test('Saving after every choice keeps the latest answers', function () {
+    var storage = fakeStorage();
+    var session = startedSession(6, 0);
+
+    Ranker.progress.save(storage, session);
+
+    for (var i = 0; i < 3; i += 1) {
+      session = Ranker.compare.answer(session, Ranker.compare.current(session).right.id);
+      Ranker.progress.save(storage, session);
+      assertEqual(Ranker.progress.load(storage).session.answers.length, i + 1);
+    }
+  });
+
+  test('Loading with nothing saved reports none', function () {
+    assertDeepEqual(Ranker.progress.load(fakeStorage()), { status: 'none' });
+  });
+
+  test('Unusable saved data is reported as corrupt', function () {
+    var good = JSON.parse(JSON.stringify({
+      version: Ranker.progress.VERSION,
+      seed: 's',
+      proposals: [
+        { id: 'p1', name: 'A', description: 'a' },
+        { id: 'p2', name: 'B', description: 'b' }
+      ],
+      answers: [],
+      source: null
+    }));
+    var broken = [
+      'not json {',
+      'null',
+      JSON.stringify(Object.assign({}, good, { version: 99 })),
+      JSON.stringify(Object.assign({}, good, { seed: 7 })),
+      JSON.stringify(Object.assign({}, good, { proposals: [good.proposals[0]] })),
+      JSON.stringify(Object.assign({}, good, { proposals: [good.proposals[0], good.proposals[0]] })),
+      JSON.stringify(Object.assign({}, good, { answers: [{ leftId: 'p1', rightId: 'p9', winnerId: 'p1' }] })),
+      JSON.stringify(Object.assign({}, good, { answers: [{ leftId: 'p1', rightId: 'p2', winnerId: 'p3' }] })),
+      JSON.stringify(Object.assign({}, good, { source: { columns: 'x' } }))
+    ];
+
+    broken.forEach(function (raw, index) {
+      var storage = fakeStorage();
+
+      storage.setItem(Ranker.progress.SESSION_KEY, raw);
+      assertEqual(Ranker.progress.load(storage).status, 'corrupt', 'Case ' + index);
+    });
+
+    var storage = fakeStorage();
+
+    storage.setItem(Ranker.progress.SESSION_KEY, JSON.stringify(good));
+    assertEqual(Ranker.progress.load(storage).status, 'ok', 'The valid case must load');
+  });
+
+  test('Progress works without usable storage and says so', function () {
+    var session = startedSession(4, 1);
+
+    assertEqual(Ranker.progress.isAvailable(null), false);
+    assertEqual(Ranker.progress.isAvailable(brokenStorage), false);
+    assertEqual(Ranker.progress.isAvailable(fakeStorage()), true);
+    assertEqual(Ranker.progress.save(null, session), false);
+    assertEqual(Ranker.progress.save(brokenStorage, session), false);
+    assertDeepEqual(Ranker.progress.load(null), { status: 'unavailable' });
+    assertDeepEqual(Ranker.progress.load(brokenStorage), { status: 'unavailable' });
+    assertEqual(Ranker.progress.clear(brokenStorage), false);
+  });
+
+  test('Clearing removes the saved student data but keeps the sound setting', function () {
+    var storage = fakeStorage();
+
+    Ranker.progress.save(storage, startedSession(4, 2));
+    Ranker.preferences.saveSoundMuted(storage, true);
+
+    assertEqual(Ranker.progress.clear(storage), true);
+    assertDeepEqual(Ranker.progress.load(storage), { status: 'none' });
+    assertEqual(storage.getItem(Ranker.progress.SESSION_KEY), null);
+    assertEqual(Ranker.preferences.loadSoundMuted(storage), true);
+  });
+
+  test('A finished ranking can be saved and loaded as finished', function () {
+    var storage = fakeStorage();
+    var session = startedSession(3, 0);
+
+    while (!Ranker.compare.current(session).done) {
+      session = Ranker.compare.answer(session, Ranker.compare.current(session).left.id);
+    }
+
+    Ranker.progress.save(storage, session);
+    assertEqual(Ranker.compare.current(Ranker.progress.load(storage).session).done, true);
   });
 
   /* Session */

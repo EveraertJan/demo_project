@@ -10,6 +10,7 @@
   var currentView = null;
   var dragDepth = 0;
   var busy = false;        // true while a stamp animation runs
+  var savedSession = null; // saved progress waiting for "resume" or "restart"
   var soundMuted = false;
 
   function applyText() {
@@ -145,6 +146,12 @@
   }
 
   function importFile(file) {
+    // A new file replaces the current ranking: confirm before losing work.
+    if (!confirmDiscard()) {
+      return;
+    }
+
+    discardProgress();
     clearError();
 
     if (!file || typeof file.text !== 'function') {
@@ -252,6 +259,12 @@
       list.appendChild(rankingRow(row));
     });
 
+    var importSection = document.querySelector('[data-import]');
+
+    if (importSection) {
+      importSection.hidden = true;
+    }
+
     if (compareSection) {
       compareSection.hidden = true;
     }
@@ -291,6 +304,7 @@
 
     importSection.hidden = true;
     compareSection.hidden = false;
+    persist();
     renderCompare();
     focusLeftDossier();
   }
@@ -406,6 +420,7 @@
 
     setBusy(true);
     state = Ranker.compare.answer(state, winner.id);
+    persist();
     announce(Ranker.text.stampedStatus(winner.name));
     playStampSequence(side, point);
   }
@@ -539,6 +554,203 @@
     }
   }
 
+  /* Saved progress */
+
+  function showStorageWarning(message) {
+    var warning = document.querySelector('[data-storage-warning]');
+
+    if (warning) {
+      warning.textContent = message;
+      warning.hidden = false;
+    }
+  }
+
+  function hideStorageWarning() {
+    var warning = document.querySelector('[data-storage-warning]');
+
+    if (warning) {
+      warning.textContent = '';
+      warning.hidden = true;
+    }
+  }
+
+  /**
+   * Save the current session. Called at Start and after every choice.
+   */
+  function persist() {
+    if (!state) {
+      return;
+    }
+
+    if (!Ranker.progress.save(safeStorage(), state)) {
+      showStorageWarning(Ranker.text.storageSaveFailed);
+    }
+  }
+
+  /**
+   * True when something would be lost by starting again: saved progress,
+   * or a ranking in this tab with at least one choice made.
+   */
+  function hasProgress() {
+    return savedSession !== null || Boolean(state && state.answers.length > 0);
+  }
+
+  function confirmDiscard() {
+    return !hasProgress() || global.confirm(Ranker.text.confirmDiscard);
+  }
+
+  function hideResume() {
+    var resume = document.querySelector('[data-resume]');
+
+    if (resume) {
+      resume.hidden = true;
+    }
+  }
+
+  /**
+   * Back to an empty import sheet, as if the app was just opened.
+   */
+  function showImportScreen() {
+    var importSection = document.querySelector('[data-import]');
+    var compareSection = document.querySelector('[data-compare]');
+    var resultSection = document.querySelector('[data-result]');
+    var summary = document.querySelector('[data-import-summary]');
+
+    if (compareSection) {
+      compareSection.hidden = true;
+    }
+
+    if (resultSection) {
+      resultSection.hidden = true;
+    }
+
+    if (summary) {
+      summary.hidden = true;
+    }
+
+    if (importSection) {
+      importSection.hidden = false;
+    }
+
+    clearError();
+  }
+
+  /**
+   * Forget the current and the saved ranking.
+   */
+  function discardProgress() {
+    Ranker.progress.clear(safeStorage());
+    state = null;
+    currentView = null;
+    savedSession = null;
+    hideResume();
+    showImportScreen();
+  }
+
+  function resume() {
+    if (!savedSession) {
+      return;
+    }
+
+    state = savedSession;
+    savedSession = null;
+    hideResume();
+
+    if (Ranker.compare.current(state).done) {
+      showResult();
+    } else {
+      startComparison();
+    }
+  }
+
+  function restart() {
+    if (!confirmDiscard()) {
+      return;
+    }
+
+    discardProgress();
+
+    var chooseButton = document.querySelector('[data-choose-file]');
+
+    if (chooseButton) {
+      chooseButton.focus();
+    }
+  }
+
+  function clearAllData() {
+    if (!global.confirm(Ranker.text.confirmClear)) {
+      return;
+    }
+
+    discardProgress();
+
+    var status = document.querySelector('[data-clear-status]');
+
+    if (status) {
+      status.textContent = Ranker.text.clearDone;
+    }
+  }
+
+  function showResumeOffer(session) {
+    var resumePanel = document.querySelector('[data-resume]');
+    var summary = document.querySelector('[data-resume-summary]');
+    var title = document.querySelector('[data-resume-title]');
+
+    if (!resumePanel || !summary) {
+      return;
+    }
+
+    summary.textContent = Ranker.text.resumeSummary(
+      session.source && session.source.fileName,
+      session.proposals.length,
+      Ranker.session.comparisonCount(session),
+      Ranker.compare.current(session).done
+    );
+    resumePanel.hidden = false;
+
+    if (title) {
+      title.focus();
+    }
+  }
+
+  /**
+   * On opening the app: offer saved progress, or warn when progress
+   * cannot be saved.
+   */
+  function initProgress() {
+    var storage = safeStorage();
+    var loaded = Ranker.progress.load(storage);
+    var continueButton = document.querySelector('[data-resume-continue]');
+    var restartButton = document.querySelector('[data-resume-restart]');
+    var clearButton = document.querySelector('[data-clear-data]');
+
+    if (continueButton) {
+      continueButton.addEventListener('click', resume);
+    }
+
+    if (restartButton) {
+      restartButton.addEventListener('click', restart);
+    }
+
+    if (clearButton) {
+      clearButton.addEventListener('click', clearAllData);
+    }
+
+    hideStorageWarning();
+
+    if (loaded.status === 'ok') {
+      savedSession = loaded.session;
+      showResumeOffer(savedSession);
+    } else if (loaded.status === 'corrupt') {
+      Ranker.progress.clear(storage);
+      showStorageWarning(Ranker.text.storageCorrupt);
+    }
+
+    if (loaded.status === 'unavailable' || !Ranker.progress.isAvailable(storage)) {
+      showStorageWarning(Ranker.text.storageUnavailable);
+    }
+  }
+
   function renderSoundToggle() {
     var toggle = document.querySelector('[data-sound-toggle]');
     var label = document.querySelector('[data-sound-state]');
@@ -666,4 +878,5 @@
   initCompare();
   initSound();
   initExport();
+  initProgress();
 })(window);
