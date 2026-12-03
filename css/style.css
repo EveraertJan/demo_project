@@ -199,7 +199,8 @@ a:hover {
   --focus-color: var(--color-focus-paper);
 
   position: relative;
-  margin-block: var(--space-xl);
+  /* Small top margin: the app has no page header above the sheets */
+  margin-block: var(--space-md) var(--space-xl);
   padding: var(--space-lg);
   color: var(--color-ink);
   background-color: var(--color-paper);

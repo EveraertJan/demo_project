@@ -10,7 +10,6 @@
   Ranker.text = {
     skipLink: 'Naar de inhoud',
     title: 'VoorstelRanker',
-    tagline: 'Projectvoorstellen van sterk naar zwak rangschikken.',
 
     importTitle: 'Voorstellen importeren',
     importBody: 'Kies een CSV-bestand of sleep het ergens in dit venster. Nodig zijn de kolommen naam en beschrijving; name en description mogen ook. Een ranking- of statuskolom mag leeg blijven.',
