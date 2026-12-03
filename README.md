@@ -28,7 +28,8 @@ error with the row number where relevant.
 Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 **mislukt**, and the summary at the top shows how many tests passed. The
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
-comparison limit and the session logic.
+comparison limit, the ranking engine (every size from 2 to 100) and the
+session logic.
 
 ## Structure
 
@@ -41,7 +42,7 @@ comparison limit and the session logic.
 ├── js/
 │   ├── text.js             # All Dutch UI text, in one file
 │   ├── csv.js              # CSV parser and writer (no DOM)
-│   ├── ranking.js          # Seeded random, shuffle and limit (no DOM)
+│   ├── ranking.js          # Merge-insertion ranking engine (no DOM)
 │   ├── session.js          # Proposals, seed and answers (no DOM)
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
 │   └── main.js             # DOM wiring for the app

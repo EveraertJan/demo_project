@@ -286,6 +286,244 @@
     assertEqual(Ranker.ranking.comparisonLimit(2), 1);
   });
 
+  /* Ranking engine */
+
+  function makeIds(count) {
+    var ids = [];
+
+    for (var i = 1; i <= count; i += 1) {
+      ids.push('p' + i);
+    }
+
+    return ids;
+  }
+
+  /**
+   * A hidden "true" order, best first, and a judge that answers from it.
+   */
+  function hiddenJudge(ids, seed) {
+    var bestFirst = Ranker.ranking.shuffle(ids, 'hidden-' + seed);
+    var position = {};
+
+    bestFirst.forEach(function (id, index) {
+      position[id] = index;
+    });
+
+    return {
+      bestFirst: bestFirst,
+      isBetter: function (a, b) {
+        return position[a] < position[b];
+      }
+    };
+  }
+
+  /**
+   * Wrap a judge so it records every question and fails on a repeated
+   * pair or on a pair whose order already follows from earlier answers.
+   */
+  function strictJudge(isBetter) {
+    var beats = {};
+    var asked = {};
+    var count = 0;
+
+    function reaches(from, to) {
+      var stack = [from];
+      var visited = {};
+
+      while (stack.length > 0) {
+        var node = stack.pop();
+
+        if (node === to) {
+          return true;
+        }
+
+        if (visited[node]) {
+          continue;
+        }
+
+        visited[node] = true;
+        (beats[node] || []).forEach(function (next) {
+          stack.push(next);
+        });
+      }
+
+      return false;
+    }
+
+    return {
+      count: function () {
+        return count;
+      },
+      isBetter: function (a, b) {
+        var key = a < b ? a + '|' + b : b + '|' + a;
+
+        assert(a !== b, 'Compared ' + a + ' with itself');
+        assert(!asked[key], 'Asked the pair ' + key + ' twice');
+        assert(
+          !reaches(a, b) && !reaches(b, a),
+          'Asked the pair ' + key + ' although its order was already known'
+        );
+
+        asked[key] = true;
+        count += 1;
+
+        var result = isBetter(a, b);
+        var winner = result ? a : b;
+        var loser = result ? b : a;
+
+        beats[winner] = (beats[winner] || []).concat([loser]);
+        return result;
+      }
+    };
+  }
+
+  /**
+   * Answer every pair nextStep() asks, using the judge, until done.
+   */
+  function runSession(ids, seed, isBetter) {
+    var answers = [];
+    var pairs = [];
+    var step = Ranker.ranking.nextStep(ids, seed, answers);
+
+    while (!step.done) {
+      var pair = step.pair;
+
+      assert(pair.leftId !== pair.rightId, 'A pair must hold two proposals');
+      assert(ids.indexOf(pair.leftId) !== -1 && ids.indexOf(pair.rightId) !== -1,
+        'A pair must only hold known proposals');
+      assert(pairs.length <= Ranker.ranking.comparisonLimit(ids.length),
+        'Asked more questions than the comparison limit');
+
+      pairs.push(pair);
+      answers.push({
+        leftId: pair.leftId,
+        rightId: pair.rightId,
+        winnerId: isBetter(pair.leftId, pair.rightId) ? pair.leftId : pair.rightId
+      });
+      step = Ranker.ranking.nextStep(ids, seed, answers);
+    }
+
+    return { ranking: step.ranking, pairs: pairs };
+  }
+
+  function permutations(items) {
+    if (items.length <= 1) {
+      return [items.slice()];
+    }
+
+    var result = [];
+
+    items.forEach(function (item, index) {
+      var rest = items.slice(0, index).concat(items.slice(index + 1));
+
+      permutations(rest).forEach(function (tail) {
+        result.push([item].concat(tail));
+      });
+    });
+
+    return result;
+  }
+
+  test('Merge-insertion sort ranks every size from 2 to 100 within the limit', function () {
+    for (var n = 2; n <= 100; n += 1) {
+      for (var round = 0; round < 3; round += 1) {
+        var ids = makeIds(n);
+        var judge = hiddenJudge(ids, n + '-' + round);
+        var strict = strictJudge(judge.isBetter);
+        var worstFirst = Ranker.ranking.mergeInsertionSort(
+          Ranker.ranking.shuffle(ids, 'start-' + n + '-' + round),
+          strict.isBetter
+        );
+
+        assertDeepEqual(worstFirst.reverse(), judge.bestFirst, 'Wrong ranking for n = ' + n);
+        assert(
+          strict.count() <= Ranker.ranking.comparisonLimit(n),
+          'n = ' + n + ' needed ' + strict.count() + ' comparisons, limit ' +
+            Ranker.ranking.comparisonLimit(n)
+        );
+      }
+    }
+  });
+
+  test('Merge-insertion sort reaches exactly the worst case for n = 2 to 7', function () {
+    for (var n = 2; n <= 7; n += 1) {
+      var ids = makeIds(n);
+      var worst = 0;
+
+      permutations(ids).forEach(function (bestFirst) {
+        var position = {};
+        var count = 0;
+
+        bestFirst.forEach(function (id, index) {
+          position[id] = index;
+        });
+
+        Ranker.ranking.mergeInsertionSort(ids, function (a, b) {
+          count += 1;
+          return position[a] < position[b];
+        });
+
+        worst = Math.max(worst, count);
+      });
+
+      assertEqual(worst, Ranker.ranking.comparisonLimit(n), 'Worst case for n = ' + n);
+    }
+  });
+
+  test('Next step replays answers to the correct ranking', function () {
+    [2, 3, 5, 10, 21, 30, 50].forEach(function (n) {
+      var ids = makeIds(n);
+      var judge = hiddenJudge(ids, 'replay-' + n);
+      var strict = strictJudge(judge.isBetter);
+      var result = runSession(ids, 'seed-' + n, strict.isBetter);
+
+      assertDeepEqual(result.ranking, judge.bestFirst, 'Wrong ranking for n = ' + n);
+      assert(result.pairs.length <= Ranker.ranking.comparisonLimit(n),
+        'Too many comparisons for n = ' + n);
+    });
+  });
+
+  test('Next step gives the same pairs for the same input, seed and answers', function () {
+    var ids = makeIds(12);
+    var judge = hiddenJudge(ids, 'deterministic');
+    var first = runSession(ids, 'same-seed', judge.isBetter);
+    var second = runSession(ids, 'same-seed', judge.isBetter);
+
+    assertDeepEqual(first.pairs, second.pairs);
+    assertDeepEqual(first.ranking, second.ranking);
+  });
+
+  test('Next step shuffles start order and left/right placement by seed', function () {
+    var ids = makeIds(30);
+    var judge = hiddenJudge(ids, 'placement');
+    var first = runSession(ids, 'seed-a', judge.isBetter);
+    var second = runSession(ids, 'seed-b', judge.isBetter);
+    var leftIsLower = 0;
+
+    first.pairs.forEach(function (pair) {
+      if (pair.leftId < pair.rightId) {
+        leftIsLower += 1;
+      }
+    });
+
+    assert(leftIsLower > 0 && leftIsLower < first.pairs.length,
+      'Expected both left/right placements to occur');
+    assert(JSON.stringify(first.pairs) !== JSON.stringify(second.pairs),
+      'Expected different seeds to give different pairs');
+    assertDeepEqual(first.ranking, second.ranking);
+  });
+
+  test('Next step is done at once for fewer than two proposals', function () {
+    assertDeepEqual(Ranker.ranking.nextStep(['p1'], 'seed', []), { done: true, ranking: ['p1'] });
+    assertDeepEqual(Ranker.ranking.nextStep([], 'seed', []), { done: true, ranking: [] });
+  });
+
+  test('Next step rejects duplicate proposal IDs', function () {
+    assertThrows(function () {
+      Ranker.ranking.nextStep(['p1', 'p1'], 'seed', []);
+    });
+  });
+
   /* Session */
 
   test('Session starts with proposals, a seed and no answers', function () {
