@@ -7,6 +7,7 @@
 
   var Ranker = global.Ranker;
   var state = null;
+  var currentView = null;
   var dragDepth = 0;
 
   function applyText() {
@@ -108,7 +109,6 @@
     var title = document.querySelector('[data-summary-title]');
     var count = document.querySelector('[data-summary-count]');
     var limit = document.querySelector('[data-summary-limit]');
-    var startNote = document.querySelector('[data-start-note]');
 
     if (!summary || !title || !count || !limit) {
       return;
@@ -119,10 +119,6 @@
       Ranker.ranking.comparisonLimit(data.proposals.length)
     );
     summary.hidden = false;
-
-    if (startNote) {
-      startNote.hidden = true;
-    }
 
     // Move the keyboard focus to the new summary, so it is announced.
     title.focus();
@@ -154,13 +150,133 @@
     });
   }
 
+  function dossierNode(side) {
+    return document.querySelector('[data-dossier="' + side + '"]');
+  }
+
+  function fillDossier(side, proposal) {
+    var dossier = dossierNode(side);
+
+    if (!dossier) {
+      return;
+    }
+
+    var name = dossier.querySelector('[data-dossier-name]');
+    var description = dossier.querySelector('[data-dossier-description]');
+    var choose = dossier.querySelector('[data-choose]');
+
+    // Imported CSV data is text, never markup.
+    if (name) {
+      name.textContent = proposal.name;
+    }
+
+    if (description) {
+      description.textContent = proposal.description;
+    }
+
+    if (choose) {
+      choose.disabled = false;
+      choose.setAttribute(
+        'aria-label',
+        Ranker.text.chooseProposalLabel(proposal.name)
+      );
+    }
+  }
+
+  function showCompareDone(count) {
+    var pairs = document.querySelector('[data-pairs]');
+    var done = document.querySelector('[data-compare-done]');
+
+    if (pairs) {
+      pairs.hidden = true;
+    }
+
+    if (!done) {
+      return;
+    }
+
+    done.textContent = Ranker.text.compareDone(count);
+    done.hidden = false;
+    done.focus();
+  }
+
+  function renderCompare() {
+    if (!state) {
+      return;
+    }
+
+    currentView = Ranker.compare.current(state);
+
+    if (currentView.done) {
+      showCompareDone(currentView.ranking.length);
+      return;
+    }
+
+    fillDossier('left', currentView.left);
+    fillDossier('right', currentView.right);
+  }
+
+  function startComparison() {
+    var importSection = document.querySelector('[data-import]');
+    var compareSection = document.querySelector('[data-compare]');
+
+    if (!state || !importSection || !compareSection) {
+      return;
+    }
+
+    importSection.hidden = true;
+    compareSection.hidden = false;
+    renderCompare();
+  }
+
+  function chooseWinner(event) {
+    // A double click must not count twice; only a real click does.
+    if (event.detail > 1 || !currentView || currentView.done) {
+      return;
+    }
+
+    var side = event.currentTarget.getAttribute('data-dossier-side');
+    var fromKeyboard = event.detail === 0;
+
+    if (side !== 'left' && side !== 'right') {
+      return;
+    }
+
+    var winnerId = side === 'left' ? currentView.left.id : currentView.right.id;
+
+    state = Ranker.compare.answer(state, winnerId);
+    renderCompare();
+
+    if (fromKeyboard) {
+      var leftChoose = dossierNode('left');
+      var button = leftChoose && leftChoose.querySelector('[data-choose]');
+
+      if (button) {
+        button.focus();
+      }
+    }
+  }
+
+  function initCompare() {
+    ['left', 'right'].forEach(function (side) {
+      var dossier = dossierNode(side);
+      var choose = dossier && dossier.querySelector('[data-choose]');
+
+      if (!choose) {
+        return;
+      }
+
+      choose.setAttribute('data-dossier-side', side);
+      choose.addEventListener('click', chooseWinner);
+    });
+  }
+
   function initImport() {
     var chooseButton = document.querySelector('[data-choose-file]');
     var fileInput = document.querySelector('[data-file-input]');
     var importSection = document.querySelector('[data-import]');
     var draggingNote = document.querySelector('[data-dragging]');
     var startButton = document.querySelector('[data-start]');
-    var startNote = document.querySelector('[data-start-note]');
 
     if (!chooseButton || !fileInput || !importSection || !draggingNote) {
       return;
@@ -186,10 +302,8 @@
       }
     });
 
-    if (startButton && startNote) {
-      startButton.addEventListener('click', function () {
-        startNote.hidden = false;
-      });
+    if (startButton) {
+      startButton.addEventListener('click', startComparison);
     }
 
     window.addEventListener('dragenter', function (event) {
@@ -251,4 +365,5 @@
   applyText();
   setYear();
   initImport();
+  initCompare();
 })(window);

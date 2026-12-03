@@ -37,8 +37,32 @@
         <p data-summary-count></p>
         <p data-summary-limit></p>
         <button class="button import__start" type="button" data-start data-text="startButton"></button>
-        <p class="import__note" data-start-note hidden data-text="startNote"></p>
       </div>
+    </section>
+
+    <section class="section compare" aria-labelledby="compare-title" data-compare hidden>
+      <h2 class="section__title" id="compare-title" data-text="compareTitle"></h2>
+      <p class="compare__hint" data-text="compareHint"></p>
+
+      <div class="compare__pairs" data-pairs>
+        <article class="dossier" data-dossier="left" aria-labelledby="dossier-left-name">
+          <h3 class="dossier__name" id="dossier-left-name" data-dossier-name></h3>
+          <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__stamp">
+            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
+          </div>
+        </article>
+
+        <article class="dossier" data-dossier="right" aria-labelledby="dossier-right-name">
+          <h3 class="dossier__name" id="dossier-right-name" data-dossier-name></h3>
+          <div class="dossier__body" data-dossier-description></div>
+          <div class="dossier__stamp">
+            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
+          </div>
+        </article>
+      </div>
+
+      <p class="compare__done" role="status" data-compare-done tabindex="-1" hidden></p>
     </section>
   </main>
 
@@ -57,6 +81,7 @@
   <script src="js/ranking.js"></script>
   <script src="js/session.js"></script>
   <script src="js/importer.js"></script>
+  <script src="js/compare.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

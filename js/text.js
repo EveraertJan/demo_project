@@ -26,7 +26,16 @@
       return 'Maximaal ' + count + (count === 1 ? ' vergelijking.' : ' vergelijkingen.');
     },
     startButton: 'Start',
-    startNote: 'De vergelijkingsweergave volgt in de volgende stap.',
+
+    compareTitle: 'Welk voorstel is beter?',
+    compareHint: 'Kies één van de twee voorstellen. Er is geen gelijkspel en je kunt niet overslaan.',
+    chooseProposal: 'Kies dit voorstel',
+    chooseProposalLabel: function (name) {
+      return 'Kies dit voorstel: ' + name;
+    },
+    compareDone: function (count) {
+      return 'Alle voorstellen zijn gerangschikt in ' + count + ' vergelijkingen. De eindrangschikking volgt in een volgende stap.';
+    },
 
     errorEmptyFile: 'Het bestand is leeg.',
     errorMissingColumns: function (columns) {
