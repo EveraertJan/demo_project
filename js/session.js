@@ -10,7 +10,11 @@
 
   var Ranker = global.Ranker = global.Ranker || {};
 
-  function create(proposals, seed) {
+  /**
+   * Start a session. `source` describes the imported file, for the export:
+   * { columns, delimiter, fileName }. It is optional and kept unchanged.
+   */
+  function create(proposals, seed, source) {
     if (!Array.isArray(proposals)) {
       throw new TypeError('Proposals must be an array');
     }
@@ -18,7 +22,20 @@
     return {
       seed: String(seed),
       proposals: proposals.slice(),
-      answers: []
+      answers: [],
+      source: source || null
+    };
+  }
+
+  /**
+   * A copy of the session with a different answer list.
+   */
+  function withAnswers(session, answers) {
+    return {
+      seed: session.seed,
+      proposals: session.proposals.slice(),
+      answers: answers,
+      source: session.source || null
     };
   }
 
@@ -39,15 +56,11 @@
       throw new Error('The winner must be one of the compared proposals');
     }
 
-    return {
-      seed: session.seed,
-      proposals: session.proposals.slice(),
-      answers: session.answers.concat([{
-        leftId: leftId,
-        rightId: rightId,
-        winnerId: winnerId
-      }])
-    };
+    return withAnswers(session, session.answers.concat([{
+      leftId: leftId,
+      rightId: rightId,
+      winnerId: winnerId
+    }]));
   }
 
   function undoAnswer(session) {
@@ -55,11 +68,7 @@
       return session;
     }
 
-    return {
-      seed: session.seed,
-      proposals: session.proposals.slice(),
-      answers: session.answers.slice(0, -1)
-    };
+    return withAnswers(session, session.answers.slice(0, -1));
   }
 
   function comparisonCount(session) {

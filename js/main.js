@@ -126,7 +126,7 @@
     title.focus();
   }
 
-  function handleCsvText(csvText) {
+  function handleCsvText(csvText, fileName) {
     var result = Ranker.importer.importText(csvText);
 
     if (!result.ok) {
@@ -134,7 +134,12 @@
       return;
     }
 
-    state = Ranker.session.create(result.data.proposals, createSeed());
+    // Keep what the export needs: the original columns, delimiter and name.
+    state = Ranker.session.create(result.data.proposals, createSeed(), {
+      columns: result.data.columns,
+      delimiter: result.data.delimiter,
+      fileName: fileName || ''
+    });
     clearError();
     renderSummary(result.data);
   }
@@ -147,7 +152,9 @@
       return;
     }
 
-    file.text().then(handleCsvText, function () {
+    file.text().then(function (text) {
+      handleCsvText(text, file.name);
+    }, function () {
       showError(Ranker.text.errorUnreadable);
     });
   }
@@ -488,6 +495,50 @@
     });
   }
 
+  /**
+   * Offer the CSV as a download. Works from file:// too, because the file
+   * is made in the browser; nothing is sent anywhere.
+   */
+  function downloadExport() {
+    var exported;
+
+    try {
+      exported = Ranker.exporter.exportCsv(state);
+    } catch (error) {
+      // Only possible before the ranking is complete; the button is not
+      // shown then.
+      return;
+    }
+
+    var blob = new Blob([exported.text], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+
+    link.href = url;
+    link.download = exported.fileName;
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    global.setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 0);
+
+    var status = document.querySelector('[data-export-status]');
+
+    if (status) {
+      status.textContent = Ranker.text.exportDone(exported.fileName);
+    }
+  }
+
+  function initExport() {
+    var button = document.querySelector('[data-export]');
+
+    if (button) {
+      button.addEventListener('click', downloadExport);
+    }
+  }
+
   function renderSoundToggle() {
     var toggle = document.querySelector('[data-sound-toggle]');
     var label = document.querySelector('[data-sound-state]');
@@ -614,4 +665,5 @@
   initImport();
   initCompare();
   initSound();
+  initExport();
 })(window);

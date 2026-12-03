@@ -49,13 +49,30 @@ automatically. It lists every proposal from best (rank 1) to worst, with
 the student's name and a description you can expand, and shows how many
 comparisons were made. Ranks are always 1 to n, unique and without gaps.
 
+## Export the ranking
+
+**Download CSV** on the final ranking saves `<original-name>-ranking.csv`.
+The file is made in the browser; nothing is uploaded.
+
+- All original columns and values stay, in their original order.
+- `ranking` is filled in (1 is best). A `status` column is renamed to
+  `ranking`; if there is no ranking column, one is added.
+- `points` is `n - ranking`, the number of proposals ranked lower. An
+  existing `points` column is overwritten, otherwise one is added.
+- Rows are sorted best first.
+- Same delimiter as the imported file, UTF-8 with BOM, so Excel opens it
+  correctly.
+- Values starting with `=`, `+`, `-` or `@` get a leading `'`, so a
+  spreadsheet shows them as text instead of running them as a formula.
+
 ## Run the tests
 
 Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 **mislukt**, and the summary at the top shows how many tests passed. The
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
 comparison limit, the ranking engine (every size from 2 to 100), the compare
-flow, the final ranking and the session logic.
+flow, the final ranking, the CSV export (including importing an export
+again) and the session logic.
 
 ## Structure
 
@@ -73,6 +90,7 @@ flow, the final ranking and the session logic.
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
 │   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
 │   ├── result.js           # Final ranking rows and comparison count (no DOM)
+│   ├── exporter.js         # Ranking to CSV text with ranking and points (no DOM)
 │   ├── stamp.js            # Stamp animation timing (no DOM)
 │   ├── preferences.js      # Remembered settings such as mute (no DOM)
 │   ├── sound.js            # Stamp sound, synthesised with Web Audio

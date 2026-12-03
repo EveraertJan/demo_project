@@ -47,6 +47,10 @@
       return 'Plaats ' + rank;
     },
     showDescription: 'Beschrijving',
+    exportButton: 'Download CSV',
+    exportDone: function (fileName) {
+      return fileName + ' is gedownload.';
+    },
 
     errorEmptyFile: 'Het bestand is leeg.',
     errorMissingColumns: function (columns) {
@@ -80,7 +84,7 @@
     footerNote: 'HTML, CSS en JavaScript. Geen externe bibliotheken.',
 
     testsTitle: 'Tests',
-    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat- en sessielogica zonder de app te openen.',
+    testsIntro: 'Deze pagina test de CSV-, import-, rangschikkings-, stempel-, resultaat-, export- en sessielogica zonder de app te openen.',
     testPassedLabel: 'geslaagd',
     testFailedLabel: 'mislukt',
 
