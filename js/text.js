@@ -44,7 +44,6 @@
     undoneStatus: 'Laatste stempel ongedaan gemaakt.',
     nothingToUndo: 'Er is nog niets om ongedaan te maken.',
     stampImprint: 'BETER',
-    stampField: 'Stempelvak',
     stampedStatus: function (name) {
       return name + ' gestempeld als beter. Volgend paar.';
     },

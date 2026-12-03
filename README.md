@@ -32,14 +32,14 @@ scrolls inside its own dossier.
 The mouse is a rubber stamp. Click anywhere on the better dossier to stamp
 it at that spot: the stamp comes down, leaves a straight pixel **BETER**
 imprint, and the next pair slides in (560 ms in total; instant with reduced
-motion). Each dossier has a dashed **Stempelvak** at the bottom as a natural
+motion). Each dossier has an empty dashed square at the bottom as a natural
 place to stamp, but a click anywhere counts.
 
 With the keyboard, press **←** to stamp the left proposal and **→** for the
 right one; the shortcuts are shown above the dossiers. Holding a key down
 counts as one choice. You can also Tab to a dossier and press Enter or
 Space. Every keyboard stamp plays the same animation and lands in the
-Stempelvak. Tab also reaches each description, so ↑ and ↓ scroll it.
+dashed square. Tab also reaches each description, so ↑ and ↓ scroll it.
 
 A mis-click is not final: **Ongedaan maken** (or Ctrl+Z, ⌘Z on a Mac)
 removes the last stamp and shows that pair again, in the same positions.
