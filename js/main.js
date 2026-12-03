@@ -270,6 +270,7 @@
     }
 
     resultSection.hidden = false;
+    updateUndoButtons();
 
     // Move focus to the heading, so keyboard and screen reader users land
     // on the result.
@@ -292,6 +293,7 @@
 
     fillDossier('left', currentView.left);
     fillDossier('right', currentView.right);
+    updateUndoButtons();
   }
 
   function startComparison() {
@@ -554,6 +556,67 @@
     }
   }
 
+  /* Undo */
+
+  function updateUndoButtons() {
+    var canUndo = Boolean(state && state.answers.length > 0);
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-undo]'), function (button) {
+      // aria-disabled keeps the button focusable when it has nothing to do.
+      button.setAttribute('aria-disabled', canUndo ? 'false' : 'true');
+    });
+  }
+
+  /**
+   * Remove the last answer and show its pair again, in the same left/right
+   * positions. Works from the compare sheet and from the final ranking.
+   */
+  function undo() {
+    if (busy || !state) {
+      return;
+    }
+
+    if (state.answers.length === 0) {
+      announce(Ranker.text.nothingToUndo);
+      return;
+    }
+
+    var compareSection = document.querySelector('[data-compare]');
+    var resultSection = document.querySelector('[data-result]');
+    var fromResult = Boolean(resultSection && !resultSection.hidden);
+
+    state = Ranker.compare.undo(state);
+    persist();
+
+    if (fromResult) {
+      resultSection.hidden = true;
+
+      if (compareSection) {
+        compareSection.hidden = false;
+      }
+    }
+
+    renderCompare();
+    announce(Ranker.text.undoneStatus);
+
+    // The result's undo button is now hidden: keep focus on the compare one.
+    if (fromResult) {
+      var compareUndo = compareSection && compareSection.querySelector('[data-undo]');
+
+      if (compareUndo) {
+        compareUndo.focus();
+      }
+    }
+  }
+
+  function initUndo() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-undo]'), function (button) {
+      button.addEventListener('click', undo);
+    });
+
+    updateUndoButtons();
+  }
+
   /* Keyboard shortcuts */
 
   /**
@@ -579,7 +642,24 @@
     var tracker = Ranker.keys.createPressTracker();
     var compareSection = document.querySelector('[data-compare]');
 
+    var resultSection = document.querySelector('[data-result]');
+
     global.addEventListener('keydown', function (event) {
+      if (Ranker.keys.isUndo(event) && !isTypingTarget(event.target)) {
+        var ranking = (compareSection && !compareSection.hidden) ||
+          (resultSection && !resultSection.hidden);
+
+        if (ranking) {
+          event.preventDefault();
+
+          if (!event.repeat) {
+            undo();
+          }
+        }
+
+        return;
+      }
+
       var side = Ranker.keys.sideForKey(event);
 
       if (!side || !compareSection || compareSection.hidden || isTypingTarget(event.target)) {
@@ -934,4 +1014,5 @@
   initExport();
   initProgress();
   initKeyboard();
+  initUndo();
 })(window);

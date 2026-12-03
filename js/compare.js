@@ -81,8 +81,19 @@
     });
   }
 
+  /**
+   * Remove the last answer. The engine replays the remaining answers, so
+   * the previous pair comes back, in the same left/right positions
+   * (placement depends only on the seed and the pair). Undo never adds an
+   * answer; with no answers it returns the session unchanged.
+   */
+  function undo(session) {
+    return Ranker.session.undoAnswer(session);
+  }
+
   Ranker.compare = {
     current: current,
-    answer: answer
+    answer: answer,
+    undo: undo
   };
 })(window);

@@ -55,12 +55,16 @@
             <span data-text="shortcutsLabel"></span>
             <kbd class="key">←</kbd> <span data-text="shortcutLeft"></span>
             <kbd class="key">→</kbd> <span data-text="shortcutRight"></span>
+            <kbd class="key">Ctrl/⌘</kbd>+<kbd class="key">Z</kbd> <span data-text="shortcutUndo"></span>
           </p>
         </div>
-        <button class="button button--secondary sound-toggle" type="button" aria-pressed="true" data-sound-toggle>
-          <span data-text="soundLabel"></span>
-          <span class="sound-toggle__state" aria-hidden="true" data-sound-state></span>
-        </button>
+        <div class="compare__controls">
+          <button class="button button--secondary" type="button" aria-keyshortcuts="Control+Z Meta+Z" data-undo data-text="undoButton"></button>
+          <button class="button button--secondary sound-toggle" type="button" aria-pressed="true" data-sound-toggle>
+            <span data-text="soundLabel"></span>
+            <span class="sound-toggle__state" aria-hidden="true" data-sound-state></span>
+          </button>
+        </div>
       </div>
 
       <div class="compare__pairs" data-pairs>
@@ -98,6 +102,7 @@
 
       <div class="result__actions">
         <button class="button" type="button" data-export data-text="exportButton"></button>
+        <button class="button button--secondary" type="button" aria-keyshortcuts="Control+Z Meta+Z" data-undo data-text="undoButton"></button>
         <p class="result__export-status" role="status" data-export-status></p>
       </div>
 
