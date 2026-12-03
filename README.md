@@ -23,13 +23,23 @@ A file is imported completely or not at all. Missing columns, empty names or
 descriptions, malformed CSV and files with fewer than two proposals show an
 error with the row number where relevant.
 
+## Compare proposals
+
+Press **Start** after an import. Two dossiers of equal size appear side by
+side, each with the student's name and full description. A long description
+scrolls inside its own dossier, so the choice button below it stays visible.
+
+The only judgement is choosing one of the two proposals. After a choice the
+next pair appears automatically, until every proposal is ranked. The import
+text is always shown as plain text, never as HTML.
+
 ## Run the tests
 
 Open `tests/tests.html` in the browser. Each test shows **geslaagd** or
 **mislukt**, and the summary at the top shows how many tests passed. The
 tests cover the CSV parser and writer, the importer, the seeded shuffle, the
-comparison limit, the ranking engine (every size from 2 to 100) and the
-session logic.
+comparison limit, the ranking engine (every size from 2 to 100), the compare
+flow and the session logic.
 
 ## Structure
 
@@ -45,6 +55,7 @@ session logic.
 │   ├── ranking.js          # Merge-insertion ranking engine (no DOM)
 │   ├── session.js          # Proposals, seed and answers (no DOM)
 │   ├── importer.js         # CSV rows to validated proposals (no DOM)
+│   ├── compare.js          # Next pair and answers for the compare screen (no DOM)
 │   └── main.js             # DOM wiring for the app
 ├── tests/
 │   ├── tests.html          # Test runner page
@@ -64,9 +75,9 @@ session logic.
   `file://`.
 - **One namespace.** Files share code through `window.Ranker`
   (`Ranker.csv`, `Ranker.ranking`, `Ranker.session`, `Ranker.importer`,
-  `Ranker.text`).
-- **Core is DOM-free.** CSV, importer, ranking and session logic never read
-  or write the DOM, so it can be tested without the app.
+  `Ranker.compare`, `Ranker.text`).
+- **Core is DOM-free.** CSV, importer, ranking, compare and session logic
+  never read or write the DOM, so it can be tested without the app.
 - **Text in one file.** All visible text is Dutch and lives in `js/text.js`.
   HTML uses `data-text` keys; code, comments and commits are English.
 - **Safe rendering.** Imported data is rendered with `textContent`, never

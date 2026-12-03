@@ -319,9 +319,64 @@ a:hover {
   margin-top: var(--space-md);
 }
 
-.import__note {
-  margin-top: var(--space-sm);
+/* Compare: two equal paper dossiers side by side */
+.compare__hint {
+  margin-bottom: var(--space-lg);
   color: var(--color-ink-muted);
+}
+
+.compare__pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+
+.dossier {
+  display: flex;
+  flex-direction: column;
+  height: 30rem;
+  padding: var(--space-md);
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+  border: var(--px) solid var(--color-border);
+  box-shadow: inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--color-paper-shade);
+}
+
+.dossier__name {
+  margin-bottom: var(--space-sm);
+  padding-bottom: var(--space-xs);
+  font-size: 1.25rem;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  border-bottom: 2px dashed var(--color-rule);
+}
+
+/* Long descriptions scroll here; the stamp area below stays visible */
+.dossier__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dossier__stamp {
+  flex: 0 0 auto;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 2px dashed var(--color-rule);
+}
+
+.dossier__choose {
+  width: 100%;
+}
+
+.compare__done {
+  margin-top: var(--space-lg);
+  font-weight: 700;
+  color: var(--color-stamp-green);
 }
 
 /* Footer */
