@@ -724,6 +724,7 @@
       done: 0,
       remaining: 111,
       percent: 0,
+      segments: 0,
       complete: false
     });
     assertEqual(Ranker.text.meterText(34, 77, false), '34 gedaan, nog maximaal 77');
@@ -742,6 +743,8 @@
         var now = Ranker.meter.measure(session);
 
         assertEqual(now.done, previous.done + 1);
+        assertEqual(now.segments, Math.floor(now.segments), 'Whole segments only');
+        assert(now.segments >= previous.segments, 'Segments went down for n = ' + n);
         assert(now.remaining <= previous.remaining, 'Remaining went up for n = ' + n);
         assert(now.percent >= previous.percent, 'Percent went down for n = ' + n);
         previous = now;
@@ -769,6 +772,7 @@
         var progress = Ranker.meter.measure(session);
 
         assert(progress.percent < 100, 'Below 100% before the end for n = ' + n);
+        assert(progress.segments < Ranker.meter.SEGMENTS, 'Not every segment lit before the end');
         assert(progress.remaining >= 1, 'At least one comparison left for n = ' + n);
 
         session = Ranker.compare.answer(
@@ -780,6 +784,7 @@
 
       var final = Ranker.meter.measure(session);
 
+      assertEqual(final.segments, Ranker.meter.SEGMENTS, 'All segments lit at the end');
       assertEqual(final.percent, 100);
       assertEqual(final.remaining, 0);
       assertEqual(final.complete, true);

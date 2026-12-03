@@ -587,8 +587,9 @@
       bar.setAttribute('aria-valuetext', label);
     }
 
+    // Whole segments only; the CSS turns the count into an exact width.
     if (fill) {
-      fill.style.width = progress.percent + '%';
+      fill.style.setProperty('--lit', String(progress.segments));
     }
 
     meter.hidden = false;

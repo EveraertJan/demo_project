@@ -690,6 +690,7 @@ a:hover {
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-md);
   align-items: center;
+  justify-content: flex-end;
   margin-top: var(--space-md);
 }
 
@@ -699,24 +700,37 @@ a:hover {
   color: var(--color-desk-text);
 }
 
-/* A pixel bar: chunky 8px segments filling a dark track */
+/*
+ * A pixel bar of whole segments. The track is sized to hold exactly
+ * --segments segments (matches SEGMENTS in js/meter.js), and the fill is
+ * exactly --lit segments wide, so a segment is never cut off. No width
+ * transition: in-between widths would show partial segments.
+ */
 .meter__bar {
-  flex: 1 1 16rem;
-  height: calc(var(--px) * 4);
+  --segments: 40;
+  --segment: calc(var(--px) * 2);   /* 8px */
+  --segment-gap: 2px;
+  --segment-pitch: calc(var(--segment) + var(--segment-gap));
+
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  width: calc(var(--segments) * var(--segment-pitch) - var(--segment-gap));
+  height: calc(var(--px) * 3);
   padding: var(--px);
   background-color: var(--color-border);
   box-shadow: 0 0 0 2px var(--color-desk-muted);
 }
 
 .meter__fill {
-  width: 0;
+  --lit: 0;
+
+  width: max(0px, calc(var(--lit) * var(--segment-pitch) - var(--segment-gap)));
   height: 100%;
   background-image: repeating-linear-gradient(
     90deg,
-    var(--color-desk-green) 0 calc(var(--px) * 2),
-    transparent calc(var(--px) * 2) calc(var(--px) * 2 + 2px)
+    var(--color-desk-green) 0 var(--segment),
+    transparent var(--segment) var(--segment-pitch)
   );
-  transition: width 150ms steps(3);
 }
 
 /* Storage warning: a paper slip on the desk, above the sheets */

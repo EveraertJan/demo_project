@@ -15,14 +15,22 @@
   var Ranker = global.Ranker = global.Ranker || {};
 
   /**
-   * Return { done, remaining, percent, complete } for a session.
+   * The progress bar is made of this many whole pixel segments. A segment
+   * is either fully lit or off, never cut in half.
+   */
+  var SEGMENTS = 40;
+
+  /**
+   * Return { done, remaining, percent, segments, complete } for a session.
+   * `segments` is the number of lit segments: whole numbers only, and all
+   * of them only when the ranking is complete.
    */
   function measure(session) {
     var done = Ranker.session.comparisonCount(session);
     var complete = Ranker.compare.current(session).done;
 
     if (complete) {
-      return { done: done, remaining: 0, percent: 100, complete: true };
+      return { done: done, remaining: 0, percent: 100, segments: SEGMENTS, complete: true };
     }
 
     var limit = Ranker.ranking.comparisonLimit(session.proposals.length);
@@ -31,10 +39,20 @@
     // Below 100 until the ranking is really complete.
     var percent = Math.min(99, Math.floor((done * 100) / (done + remaining)));
 
-    return { done: done, remaining: remaining, percent: percent, complete: false };
+    // Round down, so the last segment only lights up at the very end.
+    var segments = Math.min(SEGMENTS - 1, Math.floor((done * SEGMENTS) / (done + remaining)));
+
+    return {
+      done: done,
+      remaining: remaining,
+      percent: percent,
+      segments: segments,
+      complete: false
+    };
   }
 
   Ranker.meter = {
+    SEGMENTS: SEGMENTS,
     measure: measure
   };
 })(window);
