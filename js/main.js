@@ -1,15 +1,40 @@
 /**
- * Entry point. Loaded as an ES module (deferred by default),
- * so the DOM is ready when this runs.
+ * Entry point for the app.
+ * Classic script, loaded after the core scripts; only this file touches the DOM.
  */
-import { initCounter } from './modules/counter.js';
+(function (global) {
+  'use strict';
 
-function setCurrentYear() {
-  const yearEl = document.querySelector('[data-year]');
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
+  var Ranker = global.Ranker;
+
+  function applyText() {
+    var text = Ranker.text || {};
+
+    if (typeof text.title === 'string') {
+      document.title = text.title;
+    }
+
+    var nodes = document.querySelectorAll('[data-text]');
+
+    Array.prototype.forEach.call(nodes, function (node) {
+      var key = node.getAttribute('data-text');
+      var value = text[key];
+
+      if (typeof value === 'string') {
+        node.textContent = value;
+      }
+    });
   }
-}
 
-setCurrentYear();
-initCounter();
+  function setYear() {
+    var nodes = document.querySelectorAll('[data-year]');
+    var year = String(new Date().getFullYear());
+
+    Array.prototype.forEach.call(nodes, function (node) {
+      node.textContent = year;
+    });
+  }
+
+  applyText();
+  setYear();
+})(window);

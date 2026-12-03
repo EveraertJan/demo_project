@@ -1,47 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Demo project — static HTML, CSS and JavaScript.">
-  <title>Demo Project</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap">
+  <meta name="description" content="VoorstelRanker: projectvoorstellen van sterk naar zwak rangschikken.">
+  <title data-text="title"></title>
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <h1 class="site-header__title">Demo Project</h1>
-      <nav class="site-nav" aria-label="Main navigation">
-        <ul class="site-nav__list">
-          <li><a class="site-nav__link" href="#about">About</a></li>
-          <li><a class="site-nav__link" href="#counter">Counter</a></li>
-        </ul>
-      </nav>
+      <h1 class="site-header__title" data-text="title"></h1>
+      <p class="site-header__tagline" data-text="tagline"></p>
     </div>
   </header>
 
   <main class="container">
-    <section id="about" class="section">
-      <h2 class="section__title">About</h2>
-      <p>A minimal static starter: plain HTML, CSS and JavaScript, no build step.</p>
-    </section>
-
-    <section id="counter" class="section">
-      <h2 class="section__title">Counter</h2>
-      <p class="counter__value" data-counter-value aria-live="polite">0</p>
-      <button class="button" type="button" data-counter-button>Click me</button>
+    <section class="section intro" aria-labelledby="intro-title">
+      <h2 class="section__title" id="intro-title" data-text="introTitle"></h2>
+      <p class="intro__body" data-text="introBody"></p>
+      <p class="intro__next" data-text="nextStep"></p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; <span data-year></span> Demo Project</p>
+      <p data-text="privacy"></p>
+      <p class="site-footer__meta">
+        <span data-text="footerNote"></span>
+        <span data-year></span>
+      </p>
     </div>
   </footer>
+
+  <script src="js/text.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/ranking.js"></script>
+  <script src="js/session.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
