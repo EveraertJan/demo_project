@@ -51,27 +51,22 @@
       </div>
 
       <div class="compare__pairs" data-pairs>
-        <article class="dossier" data-dossier="left" aria-labelledby="dossier-left-name">
+        <article class="dossier" data-dossier="left" tabindex="0" aria-labelledby="dossier-left-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-left-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
           <div class="dossier__stamp-tool" aria-hidden="true"></div>
           <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
-          <div class="dossier__stamp">
-            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
-          </div>
         </article>
 
-        <article class="dossier" data-dossier="right" aria-labelledby="dossier-right-name">
+        <article class="dossier" data-dossier="right" tabindex="0" aria-labelledby="dossier-right-name" aria-describedby="stamp-help">
           <h3 class="dossier__name" id="dossier-right-name" data-dossier-name></h3>
           <div class="dossier__body" data-dossier-description></div>
           <div class="dossier__stamp-tool" aria-hidden="true"></div>
           <div class="dossier__imprint" aria-hidden="true" data-text="stampImprint"></div>
-          <div class="dossier__stamp">
-            <button class="button dossier__choose" type="button" data-choose data-text="chooseProposal"></button>
-          </div>
         </article>
       </div>
 
+      <p class="visually-hidden" id="stamp-help" data-text="stampHelp"></p>
       <p class="visually-hidden" role="status" data-compare-status></p>
       <p class="compare__done" role="status" data-compare-done tabindex="-1" hidden></p>
     </section>

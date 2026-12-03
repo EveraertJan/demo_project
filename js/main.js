@@ -156,12 +156,11 @@
     return document.querySelector('[data-dossier="' + side + '"]');
   }
 
-  function focusLeftChoose() {
+  function focusLeftDossier() {
     var dossier = dossierNode('left');
-    var button = dossier && dossier.querySelector('[data-choose]');
 
-    if (button) {
-      button.focus();
+    if (dossier) {
+      dossier.focus();
     }
   }
 
@@ -174,7 +173,6 @@
 
     var name = dossier.querySelector('[data-dossier-name]');
     var description = dossier.querySelector('[data-dossier-description]');
-    var choose = dossier.querySelector('[data-choose]');
 
     // Imported CSV data is text, never markup.
     if (name) {
@@ -183,14 +181,7 @@
 
     if (description) {
       description.textContent = proposal.description;
-    }
-
-    if (choose) {
-      choose.disabled = false;
-      choose.setAttribute(
-        'aria-label',
-        Ranker.text.chooseProposalLabel(proposal.name)
-      );
+      description.scrollTop = 0;
     }
   }
 
@@ -240,7 +231,7 @@
     importSection.hidden = true;
     compareSection.hidden = false;
     renderCompare();
-    focusLeftChoose();
+    focusLeftDossier();
   }
 
   function prefersReducedMotion() {
@@ -266,11 +257,6 @@
     if (pairs) {
       pairs.setAttribute('aria-busy', value ? 'true' : 'false');
     }
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-choose]'), function (button) {
-      // aria-disabled instead of disabled, so keyboard focus is not lost.
-      button.setAttribute('aria-disabled', value ? 'true' : 'false');
-    });
   }
 
   function announce(message) {
@@ -285,7 +271,7 @@
    * Run the stamp sequence on the winner's dossier, then show the next
    * pair. The answer is already in the session; this is only the show.
    */
-  function playStampSequence(winnerSide, fromKeyboard) {
+  function playStampSequence(winnerSide, point) {
     var pairs = document.querySelector('[data-pairs]');
     var winner = dossierNode(winnerSide);
     var moments = Ranker.stamp.timeline(prefersReducedMotion());
@@ -296,10 +282,6 @@
       }
 
       setBusy(false);
-
-      if (fromKeyboard) {
-        focusLeftChoose();
-      }
     }
 
     function swap() {
@@ -332,6 +314,8 @@
     }
 
     if (winner) {
+      winner.style.setProperty('--stamp-x', point ? point.x + 'px' : '50%');
+      winner.style.setProperty('--stamp-y', point ? point.y + 'px' : '45%');
       winner.classList.add('dossier--stamped');
     }
 
@@ -344,15 +328,14 @@
     global.setTimeout(swap, moments.swapAt);
   }
 
-  function chooseWinner(event) {
-    // A double click must not count twice, and nothing counts while the
-    // stamp animation runs.
-    if (busy || event.detail > 1 || !currentView || currentView.done) {
+  /**
+   * Stamp one side as better. `point` is where the stamp lands, in pixels
+   * inside the dossier, or null for the centre (keyboard).
+   */
+  function stamp(side, point) {
+    if (busy || !currentView || currentView.done) {
       return;
     }
-
-    var side = event.currentTarget.getAttribute('data-dossier-side');
-    var fromKeyboard = event.detail === 0;
 
     if (side !== 'left' && side !== 'right') {
       return;
@@ -363,7 +346,66 @@
     setBusy(true);
     state = Ranker.compare.answer(state, winner.id);
     announce(Ranker.text.stampedStatus(winner.name));
-    playStampSequence(side, fromKeyboard);
+    playStampSequence(side, point);
+  }
+
+  /**
+   * The click position inside the dossier: the imprint lands exactly there.
+   */
+  function pointInDossier(dossier, clientX, clientY) {
+    var rect = dossier.getBoundingClientRect();
+
+    return {
+      x: Math.round(clientX - rect.left),
+      y: Math.round(clientY - rect.top)
+    };
+  }
+
+  /**
+   * True when the user is selecting text in this dossier; then a click
+   * ends the selection instead of stamping.
+   */
+  function isSelectingText(dossier) {
+    var selection = global.getSelection && global.getSelection();
+
+    return Boolean(
+      selection &&
+      !selection.isCollapsed &&
+      dossier.contains(selection.anchorNode)
+    );
+  }
+
+  function initCompare() {
+    ['left', 'right'].forEach(function (side) {
+      var dossier = dossierNode(side);
+
+      if (!dossier) {
+        return;
+      }
+
+      // The mouse is the stamp: a click stamps where the pointer is.
+      dossier.addEventListener('click', function (event) {
+        // A double click must not count twice.
+        if (event.detail > 1 || isSelectingText(dossier)) {
+          return;
+        }
+
+        stamp(side, pointInDossier(dossier, event.clientX, event.clientY));
+      });
+
+      // Keyboard: Enter or Space on a focused dossier stamps its centre,
+      // with the same animation.
+      dossier.addEventListener('keydown', function (event) {
+        if (event.target !== dossier || event.repeat) {
+          return;
+        }
+
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          stamp(side, null);
+        }
+      });
+    });
   }
 
   function renderSoundToggle() {
@@ -393,20 +435,6 @@
       soundMuted = !soundMuted;
       Ranker.preferences.saveSoundMuted(safeStorage(), soundMuted);
       renderSoundToggle();
-    });
-  }
-
-  function initCompare() {
-    ['left', 'right'].forEach(function (side) {
-      var dossier = dossierNode(side);
-      var choose = dossier && dossier.querySelector('[data-choose]');
-
-      if (!choose) {
-        return;
-      }
-
-      choose.setAttribute('data-dossier-side', side);
-      choose.addEventListener('click', chooseWinner);
     });
   }
 

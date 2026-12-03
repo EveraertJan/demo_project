@@ -333,7 +333,7 @@ a:hover {
   background-color: #b0a283;
 }
 
-.button[aria-disabled="true"] {
+.compare__pairs[aria-busy="true"] .dossier {
   cursor: progress;
 }
 
@@ -368,10 +368,17 @@ a:hover {
 }
 
 .dossier {
+  /* The mouse is the stamp: click anywhere on a dossier to stamp it.
+     Hotspot is the bottom centre of the stamp pad. */
+  --stamp-cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'><rect x='12' y='1' width='8' height='14' fill='%235a4a36' stroke='%2314120d' stroke-width='2'/><rect x='3' y='15' width='26' height='10' fill='%233a3126' stroke='%2314120d' stroke-width='2'/><rect x='3' y='25' width='26' height='5' fill='%238a2a1f' stroke='%2314120d' stroke-width='2'/></svg>") 16 30;
+  --stamp-x: 50%;
+  --stamp-y: 45%;
+
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  cursor: var(--stamp-cursor), pointer;
   height: 30rem;
   padding: var(--space-md);
   color: var(--color-ink);
@@ -389,7 +396,7 @@ a:hover {
   border-bottom: 2px dashed var(--color-rule);
 }
 
-/* Long descriptions scroll here; the stamp area below stays visible */
+/* Long descriptions scroll here; the dossier keeps its size */
 .dossier__body {
   flex: 1 1 auto;
   min-height: 0;
@@ -399,16 +406,6 @@ a:hover {
   overflow-wrap: anywhere;
 }
 
-.dossier__stamp {
-  flex: 0 0 auto;
-  margin-top: var(--space-md);
-  padding-top: var(--space-md);
-  border-top: 2px dashed var(--color-rule);
-}
-
-.dossier__choose {
-  width: 100%;
-}
 
 /*
  * Stamp sequence. Timings follow js/stamp.js:
@@ -417,8 +414,9 @@ a:hover {
 .dossier__stamp-tool,
 .dossier__imprint {
   position: absolute;
-  top: 38%;
-  left: 50%;
+  top: var(--stamp-y);
+  left: var(--stamp-x);
+  z-index: 1;
   pointer-events: none;
   opacity: 0;
 }
@@ -427,6 +425,7 @@ a:hover {
 .dossier__stamp-tool {
   width: 9rem;
   height: 2.5rem;
+  margin-top: -1.25rem;
   margin-left: -4.5rem;
   background-color: #3a3126;
   box-shadow:
@@ -458,7 +457,8 @@ a:hover {
   color: var(--color-stamp-red);
   background-color: rgb(227 217 191 / 0.75);
   border: var(--px) double var(--color-stamp-red);
-  transform: translate(-50%, 0) rotate(-8deg);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-8deg);
 }
 
 .dossier--stamped .dossier__stamp-tool {
@@ -472,7 +472,7 @@ a:hover {
 @keyframes stamp-tool {
   0% {
     opacity: 1;
-    transform: translateY(-12rem);
+    transform: translateY(-6rem);
   }
 
   55% {
@@ -487,7 +487,7 @@ a:hover {
 
   100% {
     opacity: 0;
-    transform: translateY(-12rem);
+    transform: translateY(-6rem);
   }
 }
 

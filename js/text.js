@@ -28,11 +28,8 @@
     startButton: 'Start',
 
     compareTitle: 'Welk voorstel is beter?',
-    compareHint: 'Stempel het betere van de twee voorstellen. Er is geen gelijkspel en je kunt niet overslaan.',
-    chooseProposal: 'Stempel: beter',
-    chooseProposalLabel: function (name) {
-      return 'Stempel als beter: ' + name;
-    },
+    compareHint: 'Klik op het betere voorstel om het te stempelen. Er is geen gelijkspel en je kunt niet overslaan.',
+    stampHelp: 'Druk op Enter of spatie om dit voorstel als beter te stempelen.',
     stampImprint: 'BETER',
     stampedStatus: function (name) {
       return name + ' gestempeld als beter. Volgend paar.';
