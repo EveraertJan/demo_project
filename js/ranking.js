@@ -1,9 +1,11 @@
 /**
- * Ranking helpers: a seeded random generator and a deterministic shuffle.
+ * Ranking helpers: a seeded random generator, a deterministic shuffle and
+ * the worst-case comparison count for merge-insertion sort.
  * Pure logic: this file must not touch the DOM.
  *
- * The comparison engine itself is added in a later ticket; the seed and
- * shuffle are the shared foundation for a reproducible order and placement.
+ * The comparison engine itself is added in a later ticket; the seed,
+ * shuffle and limit are the shared foundation for a reproducible order,
+ * placement and progress display.
  */
 (function (global) {
   'use strict';
@@ -60,9 +62,30 @@
     return result;
   }
 
+  /**
+   * Worst-case number of comparisons merge-insertion sort (Ford-Johnson)
+   * needs for a list of this size:
+   *
+   *   sum over k = 1..n of ceil(log2(3k / 4))
+   *
+   * This matches the table in the product context (10 -> 22, 20 -> 62,
+   * 30 -> 111, 50 -> 219, 100 -> 534).
+   */
+  function comparisonLimit(count) {
+    var n = Math.max(0, Math.floor(count));
+    var total = 0;
+
+    for (var k = 1; k <= n; k += 1) {
+      total += Math.max(0, Math.ceil(Math.log((3 * k) / 4) / Math.LN2));
+    }
+
+    return total;
+  }
+
   Ranker.ranking = {
     hashSeed: hashSeed,
     createRandom: createRandom,
-    shuffle: shuffle
+    shuffle: shuffle,
+    comparisonLimit: comparisonLimit
   };
 })(window);
